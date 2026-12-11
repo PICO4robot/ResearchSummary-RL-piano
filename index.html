@@ -9,7 +9,7 @@
 <meta property="og:type" content="article">
 <meta property="og:title" content="机器人弹钢琴：现状、可复现代码、数据许可与硬件现实">
 <meta property="og:description" content="诚实的状态报告：真机双臂只有一篇，指标会骗人，踏板没人踩，指尖比琴键宽。">
-<meta property="og:image" content="assets/diana7-two-arms.jpg">
+<meta property="og:image" content="https://pico4robot.github.io/ResearchSummary-RL-piano/assets/diana7-two-arms.jpg">
 <link rel="canonical" href="https://pico4robot.github.io/ResearchSummary-RL-piano/">
 <meta name="theme-color" content="#fbfaf7" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#151413" media="(prefers-color-scheme: dark)">
@@ -89,13 +89,13 @@
 <h2><span class="num">01 / TL;DR</span>一页结论</h2>
 
 <div class="statgrid">
-  <div class="stat"><b>27</b><span>本报告收录的学术/实验室条目</span></div>
+  <div class="stat"><b>27</b><span>M1 收录的学术/实验室条目；本页引用 22 篇</span></div>
   <div class="stat"><b>1</b><span>公开的真机双臂 + 灵巧手工作（HandelBot）</span></div>
   <div class="stat"><b>0</b><span>公开的真机钢琴演示数据集</span></div>
-  <div class="stat"><b>0</b><span>真机上驱动踏板的系统</span></div>
+  <div class="stat"><b>0</b><span>学习型真机系统驱动踏板（另有 PianoTalk 的 IoT 单踏板）</span></div>
   <div class="stat"><b>15.8×16.3 mm</b><span>Wuji 指尖垫 vs 23.5 mm 白键间距</span></div>
   <div class="stat"><b>102.7 mm</b><span>Wuji 食指—小指跨度 vs 164–165 mm 八度</span></div>
-  <div class="stat"><b>0.79</b><span>RoboPianist 单曲专家 F1；通才未见曲 0.55</span></div>
+  <div class="stat"><b>0.79</b><span>RoboPianist 单曲专家 F1；0.55 为 OmniPianist 未见曲通才</span></div>
 </div>
 
 <ul>
@@ -123,7 +123,7 @@
   <li>
     <strong>踏板是明确的空白。</strong>
     仿真里 sustain 是动作最后一维、由钢琴模型直接施加；真机上
-    Zeulner、HandelBot、GAP、MDPI 两阶段都没有描述踏板执行器。
+    Zeulner、HandelBot、GAP、MDPI 两阶段都没有描述踏板执行器（唯一例外是 PianoTalk 的 IoT 单踏板，非学习型，且只有延音一个踏板）。
   </li>
   <li>
     <strong>指尖几何是硬伤。</strong>
@@ -140,7 +140,7 @@
   </li>
   <li>
     <strong>Diana 7 + Wuji Hand 2 螺栓能对上，钢琴上没人做过。</strong>
-    两侧都是 ISO 9409-1-50-4-M6，Wuji 随箱的转接板是 50 PCD 上的 4×6.2 mm 长圆孔 M6 板，
+    两侧都是 ISO 9409-1-50-4-M6，Wuji 随箱的转接板是 49 mm 圆上的 4×6.2 mm 长圆孔 M6 板（跨 50 PCD），
     能栓、但没有定位凸台或销孔（不是完整 ISO 配合）。手 830 g 对 7 kg 负载只占 12%。
     没有公开的复合模型、没有 2.3 的模型（只有 2.2）、没有钢琴指尖几何、没有掌面标定。
     判断：可做一台可信的 5 键演示机；整曲需要臂的腕部运动和力标定。
@@ -175,6 +175,12 @@
     <tr><td><span class="tag tag-comm">商业</span></td><td>商业产品，规格与价格公开，实现不公开</td></tr>
     <tr><td><span class="tag tag-arch">已归档</span></td><td>仓库已归档或长期无维护</td></tr>
     <tr><td><span class="tag tag-pending">待核实</span></td><td>本次未能从一手来源确认</td></tr>
+    <tr><td><code>代码</code></td><td>表 4 的简写，同“代码已发布”</td></tr>
+    <tr><td><code>单补丁</code></td><td>只有单个提交或单个补丁</td></tr>
+    <tr><td><code>部分</code></td><td>只覆盖部分功能，或主分支已移除该功能</td></tr>
+    <tr><td><code>无政策</code></td><td>仓库不含策略代码</td></tr>
+    <tr><td><code>仅推理</code></td><td>仓库只有推理代码</td></tr>
+    <tr><td><code>论文或代码桩</code></td><td>处于“仅论文”或“代码桩”之一</td></tr>
   </tbody>
 </table>
 </div>
@@ -230,7 +236,7 @@
   <p>
     所有“双臂”真机系统里，跨手协同都没有被真正学习：HandelBot 是每只手一个独立的 TD3
     智能体，音区靠脚本按八度切开；Humanoid Pianist 用 3 个固定姿态避开自碰撞，
-    代价是跨度只剩 4 个音。真正显式处理跨手信用分配的只有 OmniPiano 的多智能体轨道，
+    代价是评测只有 4 个音，跨度受限。真正显式处理跨手信用分配的只有 OmniPiano 的多智能体轨道，
     而且还在仿真里。
   </p>
 </div>
@@ -562,7 +568,8 @@
     要先重定向才能给机器人用；HandelBot 的 30 分钟真机数据没有发布。
   </li>
   <li>
-    <strong>唯一高质量的人工指法标注是 PIG，且只允许学术非营利。</strong>
+    <strong>PIG 是唯一被机器人流水线使用的高质量人工指法标注，且只允许学术非营利。</strong>
+    另有 PianoFingering-1.5K 等专家指法数据集，但尚未进入机器人训练栈。
     所有想商用的流水线只有两条路：买 PIG 授权，或者像 RP1M/OmniPianist 那样用 OT 重新生成指法。
   </li>
   <li>
@@ -642,7 +649,7 @@
 <p>
   RoboPianist 自己在论文里写得很清楚：<q>音符的力度……在当前的奖励公式里被忽略，
   因此力度记号也被忽略</q>（§6）。踏板在所有仿真里只是一个标量动作，
-  由钢琴模型直接写入，不经过任何手。真机上没有一篇描述踏板执行器。
+  由钢琴模型直接写入，不经过任何手。真机上没有一篇描述踏板执行器（唯一例外是 PianoTalk 的 IoT 单踏板，非学习型，且只有延音一个踏板）。
 </p>
 
 <div class="box">
@@ -695,7 +702,7 @@
     <tr><td>Shadow Dexterous Hand</td><td>20 驱动 DoF / 24 关节，100+ 传感器，4.3 kg</td><td>约 $110k</td><td><span class="tag tag-comm">商业</span></td></tr>
     <tr><td>SCHUNK SVH</td><td>9 驱动 / 20 关节，1.3 kg</td><td>询价</td><td><span class="tag tag-comm">商业</span></td></tr>
     <tr><td>Fourier 12-DoF hand（PICO 平台）</td><td>12 DoF</td><td>随 GR3 捆绑</td><td><span class="tag tag-comm">商业</span></td></tr>
-    <tr><td>WUJI Hand 2</td><td>20 主动 DoF，4/指，全轴可反驱，1 kHz，830 g；指尖垫 15.8×16.3 mm，指尖力 ≥12 N</td><td>约 $14,600–19,500（经销）</td><td><span class="tag tag-comm">商业</span>；2.2 模型 MIT，2.3 模型未发布</td></tr>
+    <tr><td>WUJI Hand 2</td><td>20 主动 DoF，4/指，全轴可反驱，1 kHz，830 g；指尖垫 15.8×16.3 mm，指尖力 ≥12 N</td><td>$19,500（单只，经销）</td><td><span class="tag tag-comm">商业</span>；2.2 模型 MIT，2.3 模型未发布</td></tr>
   </tbody>
 </table>
 </div>
@@ -754,7 +761,7 @@
 <p>
   仿真里踏板是 45 维动作的最后一维，一个共享标量，由 <code>apply_sustain</code>
   直接写给钢琴，不绑任何手。真机上 Zeulner、HandelBot、GAP、MDPI 都用电钢或 MIDI 键盘，
-  但没有一篇描述踏板执行器。双踏板分配、踏板与手的耦合、踏板时机奖励，都是空白。
+  但没有一篇描述踏板执行器；唯一例外是 PianoTalk 的 IoT 单踏板（非学习型，且只有延音一个踏板）。双踏板分配、踏板与手的耦合、踏板时机奖励，都是空白。
 </p>
 
 <h3>8.6 整机成本量级</h3>
@@ -888,7 +895,7 @@
     <tr><td>腕部静矩</td><td>法兰处约 1.0 N·m</td><td>Diana J7 峰值 54 N·m</td><td>可以，但 Wuji 腕限值未公布</td></tr>
     <tr><td>仿真搜索成本</td><td>Wuji-Quartet：每曲 15–19 分钟 / 10 核，每 0.5 s 跑 48×6×5 次</td>
       <td>RoboPianist RL：约 5 小时/次，32 核 + 4×K80</td><td>搜索可负担，RL 是小时到天</td></tr>
-    <tr><td>真实拇指限位</td><td>实测外展 0.44 rad</td><td>模型 0.698 rad</td><td>比模型少 25°，已经导致漏音</td></tr>
+    <tr><td>真实拇指限位</td><td>实测外展 0.44 rad</td><td>模型 0.698 rad</td><td>比模型少约 15°，已经导致漏音</td></tr>
   </tbody>
 </table>
 </div>
@@ -958,7 +965,7 @@
   <li><b>腕部线束与电源/急停盒</b>：152 mm 静态转接做应变消除，12 V / 20 A 电源，
     接触器串进臂急停回路，第二张网卡。</li>
   <li><b>键与踏板模型</b>：88 键、约 10 mm 行程、约 0.5 N 触重、黑键高 12.5 mm、延音/半踏板；
-    没有公开系统驱动真踏板。</li>
+    除 PianoTalk 的 IoT 单踏板外，没有公开系统驱动真踏板。</li>
   <li><b>指垫接触与力通道</b>：指垫摩擦/柔顺（模型没有软体），在 5 个 pad body 上加 site + <code>&lt;force&gt;</code>
     传感器，或用电流估计力；手本身没有触觉。</li>
   <li><b>掌面/法兰标定</b>：法兰到键面 60 mm、键前 120 mm、水平 ±1.5°、横向 ±2 mm，
@@ -972,7 +979,7 @@
   <p>
     <strong>这是一台可信的研究演示机，不是钢琴方案。</strong>
     手有力、够快、指垫是人手尺度，5 键内可以做到仿真零错音、真机 93/97 可听；
-    但固定腕只能覆盖 5 个键，任何整曲都要臂去搬腕，而真实拇指限位比模型少 25°，
+    但固定腕只能覆盖 5 个键，任何整曲都要臂去搬腕，而真实拇指限位比模型少约 15°，
     再加上没有触觉、响度不受控，离“弹一首曲子”还有明确距离。
   </p>
   <p>
@@ -1089,6 +1096,7 @@
   <li>PIG 的商用授权路径：没有公开价格或条款。</li>
   <li>Disklavier 1024 级是营销口径，标准型号仍是 127 级 MIDI；传感器噪声底未测。</li>
   <li>所有价格是单源报价，未向厂商确认。</li>
+  <li>Diana 7 臂展有 910 mm（官方概览）、923 mm（产品 flyer）、855 mm（同页对比表）三个口径，官方未统一；本页写 910–923 mm。</li>
   <li>Diana 7 法兰是否有 φ31.5 凸台、Wuji 转接板中央窗能否避开；腕部限值；2.3 转接板几何；实际发货版本。</li>
   <li>Diana 官方 URDF/MJCF 不存在；两份第三方 URDF 均无许可，进入 PICO-robot 前要先解决。</li>
   <li>本地 GR3Mini 腕能否长期承载约 1 kg 的手；mjlab 在 4096 环境 ×（44 手 + 88 被动手）下的吞吐。</li>

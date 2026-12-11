@@ -506,6 +506,34 @@ caption {
   border-bottom: 1px solid var(--rule);
 }
 
+@media (max-width: 600px) {
+  .table-wrap {
+    position: relative;
+    background-image: linear-gradient(to left, var(--paper-2), transparent 2.5rem);
+    background-repeat: no-repeat;
+    background-position: right;
+    background-size: 2.5rem 100%;
+  }
+
+  .table-wrap::before {
+    content: "↔ 可横向滚动查看整张表";
+    display: block;
+    position: sticky;
+    left: 0;
+    z-index: 2;
+    padding: 0.35rem 0.65rem;
+    font-size: 0.72rem;
+    line-height: 1.5;
+    color: var(--ink-3);
+    background: var(--paper-2);
+    border-bottom: 1px solid var(--rule);
+  }
+
+  table {
+    font-size: 0.8rem;
+  }
+}
+
 /* ---------- figures ---------- */
 
 figure {
@@ -668,6 +696,10 @@ figcaption {
   .box,
   .table-wrap {
     break-inside: avoid;
+  }
+
+  .table-wrap::before {
+    display: none;
   }
 
   h2,
