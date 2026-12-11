@@ -6,89 +6,297 @@
 <title>机器人弹钢琴：现状、可复现代码、数据许可与硬件现实</title>
 <meta name="description" content="一份关于机器人弹钢琴的诚实现状报告：论文断代、可复现代码、数据许可、指标缺陷、硬件价格，以及 Diana 7 + Wuji Hand 2 组合的可行性判断。">
 <meta name="author" content="PICO4robot">
+<meta name="color-scheme" content="light dark">
 <meta property="og:type" content="article">
 <meta property="og:title" content="机器人弹钢琴：现状、可复现代码、数据许可与硬件现实">
 <meta property="og:description" content="诚实的状态报告：真机双臂只有一篇，指标会骗人，踏板几乎没人踩，指尖比琴键宽。">
 <meta property="og:image" content="https://pico4robot.github.io/ResearchSummary-RL-piano/assets/diana7-two-arms.jpg">
 <link rel="canonical" href="https://pico4robot.github.io/ResearchSummary-RL-piano/">
-<meta name="theme-color" content="#fbfaf7" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#151413" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#fbfcfe" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#171d25" media="(prefers-color-scheme: dark)">
 <link rel="stylesheet" href="styles.css">
 </head>
 <body>
 <a class="skip" href="#main">跳到正文</a>
+<div class="app">
 
-<header class="masthead">
-  <div class="wrap">
-    <div class="kicker">
-      <strong>PICO4robot · 调研报告</strong>
-      <span>2026-12-11</span>
-      <span>只读汇总 · 未运行任何代码</span>
-      <span>中文正文 / 英文专名</span>
+<aside class="rail" id="rail">
+  <div class="rail-summary">
+    <span class="mark" aria-hidden="true"><svg viewBox="0 0 32 32"><circle cx="16" cy="16" r="14" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M11 21V13h2v8zM15.5 21V11h2v10zM20 21V15h2v6z" fill="currentColor"/></svg></span>
+    <span class="rail-summary-text"><b>PICO4ROBOT</b><span>RESEARCH DOSSIER</span></span>
+    <a class="rail-summary-hint mono" href="#rail-sheet">目录</a>
+    <a class="rail-close mono" href="#rail">收起</a>
+    <svg class="summary-chev" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 6l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>
+  </div>
+  <div class="rail-inner" id="rail-sheet">
+    <div class="brand">
+      <span class="mark" aria-hidden="true"><svg viewBox="0 0 32 32"><circle cx="16" cy="16" r="14" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M11 21V13h2v8zM15.5 21V11h2v10zM20 21V15h2v6z" fill="currentColor"/></svg></span>
+      <div class="brand-text"><strong>PICO4ROBOT</strong><span>RESEARCH DOSSIER</span></div>
     </div>
-    <h1>机器人弹钢琴：现状、可复现代码、数据许可与硬件现实</h1>
-    <p class="standfirst">
-      这不是一份宣传稿。它记录一个仍然很早的领域：可复现的只有仿真，真机双臂只有一篇论文，
-      通用指标会奖励“按住不放”，踏板在真机上几乎没人踩，而多数灵巧手的指尖比琴键还宽。
-      最后给出我们对 Diana 7 + Wuji Hand 2 这套组合的判断，以及所有还没核实的点。
-    </p>
-    <div class="meta">
-      <span><b>范围</b>：论文、开源代码、数据集、硬件、许可</span>
-      <span><b>方法</b>：逐条读源页面并标注复现状态</span>
-      <span><b>证据</b>：<a href="#method">等级与标记见第 1 节</a></span>
-      <span><b>结论</b>：<a href="#verdict">第 11 节</a></span>
-      <span><b>硬件判断</b>：<a href="#diana-wuji">第 9 节</a></span>
+    <a class="jump" href="#index"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.5" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M10.5 10.5L14 14" stroke="currentColor" stroke-width="1.4"/></svg><span>跳转到章节索引</span><kbd class="mono">#</kbd></a>
+    <nav class="rail-nav" aria-label="章节导航">
+      <p class="group-label mono">Workspace</p>
+      <ul class="nav-list">
+        <li><a class="active" aria-current="page" href="#main"><span class="nav-ico mono">◉</span><span>概览</span></a></li>
+        <li><a href="#index"><span class="nav-ico mono">▤</span><span>章节索引</span><span class="nav-count mono">13</span></a></li>
+        <li><a href="#tldr"><span class="nav-ico mono">✳</span><span>关键判断</span><span class="nav-count mono">8</span></a></li>
+        <li><a href="#verdict"><span class="nav-ico mono">→</span><span>结论</span><span class="nav-count mono">4</span></a></li>
+      </ul>
+      <p class="group-label mono">Research</p>
+      <ul class="nav-list">
+        <li><a href="#method"><span class="nav-ico mono">02</span><span>方法与证据等级</span><span class="nav-count mono">15</span></a></li>
+        <li><a href="#eras"><span class="nav-ico mono">03</span><span>两条断代</span><span class="nav-count mono">4</span></a></li>
+        <li><a href="#methods"><span class="nav-ico mono">04</span><span>方法地图</span><span class="nav-count mono">8</span></a></li>
+        <li><a href="#repos"><span class="nav-ico mono">05</span><span>可复现代码地图</span><span class="nav-count mono">17</span></a></li>
+        <li><a href="#data"><span class="nav-ico mono">06</span><span>数据与许可</span><span class="nav-count mono">16</span></a></li>
+        <li><a href="#metrics"><span class="nav-ico mono">07</span><span>指标</span><span class="nav-count mono">5</span></a></li>
+        <li><a href="#hardware"><span class="nav-ico mono">08</span><span>硬件现实</span><span class="nav-count mono">23</span></a></li>
+        <li><a href="#diana-wuji"><span class="nav-ico mono">09</span><span>Diana 7 + Wuji</span><span class="nav-count mono">25</span></a></li>
+        <li><a href="#pico"><span class="nav-ico mono">10</span><span>PICO 最小路线</span><span class="nav-count mono">10</span></a></li>
+        <li><a href="#unverified"><span class="nav-ico mono">12</span><span>未核实清单</span><span class="nav-count mono">14</span></a></li>
+        <li><a href="#refs"><span class="nav-ico mono">13</span><span>参考文献</span><span class="nav-count mono">80</span></a></li>
+      </ul>
+    </nav>
+    <div class="rail-status">
+      <p><span class="dot" aria-hidden="true"></span>结构化报告 · 内容快照 2026-12-11<br><span class="mono">纯静态 · 无 JavaScript</span></p>
+      <a href="#main">回到顶部 ↑</a>
     </div>
   </div>
-</header>
-
-<div class="wrap">
-<div class="layout">
-
-<aside>
-<details class="toc" open>
-  <summary>目录</summary>
-  <ol>
-    <li><a href="#tldr">一页结论</a></li>
-    <li><a href="#method">方法与证据等级</a></li>
-    <li><a href="#eras">两条断代：从 WABOT-2 到 sim2real</a></li>
-    <li><a href="#methods">方法地图</a></li>
-    <li><a href="#repos">可复现代码地图</a></li>
-    <li><a href="#data">数据与许可</a></li>
-    <li><a href="#metrics">为什么指标好看</a></li>
-    <li><a href="#hardware">硬件现实与价格</a></li>
-    <li><a href="#diana-wuji">硬件组合：Diana 7 + Wuji Hand 2</a></li>
-    <li><a href="#pico">如果 PICO 要做：最小路线</a></li>
-    <li><a href="#verdict">结论</a></li>
-    <li><a href="#unverified">未核实清单</a></li>
-    <li><a href="#refs">参考文献与来源</a></li>
-  </ol>
-</details>
 </aside>
 
-<main id="main">
+<div class="plane">
+  <div class="topbar">
+    <p class="top-kicker mono"><span class="dot" aria-hidden="true"></span>PICO4ROBOT / RESEARCH DOSSIER</p>
+    <div class="top-actions">
+      <a class="jump jump-mini" href="#index"><svg viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="4.5" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M10.5 10.5L14 14" stroke="currentColor" stroke-width="1.4"/></svg><span>跳转</span></a>
+      <a class="btn btn-dark" href="#verdict">读结论 <span aria-hidden="true">↗</span></a>
+    </div>
+  </div>
+  <div class="wrap">
+  <main id="main">
 
-<p class="lead">
+    <header class="hero">
+      <p class="hero-kicker mono">PICO4ROBOT · RESEARCH DOSSIER · 2026.12.11</p>
+      <h1><span>机器人弹钢琴：</span><span class="accent">现状、可复现代码、数据许可与硬件现实</span></h1>
+      <p class="standfirst">这不是一份宣传稿。它记录一个仍然很早的领域：可复现的只有仿真，真机双臂只有一篇论文，通用指标会奖励“按住不放”，踏板在真机上几乎没人踩，而多数灵巧手的指尖比琴键还宽。最后给出我们对 Diana 7 + Wuji Hand 2 这套组合的判断，以及所有还没核实的点。</p>
+      <div class="cta-row">
+        <a class="btn btn-accent" href="#verdict">读结论 <span aria-hidden="true">↗</span></a>
+        <a class="btn btn-ghost" href="#method"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 3.5h4.5a2 2 0 012 2V13a1.5 1.5 0 00-1.5-1.5H3zM13 3.5H8.5a2 2 0 00-2 2V13a1.5 1.5 0 011.5-1.5H13z" fill="none" stroke="currentColor" stroke-width="1.2"/></svg>方法与证据</a>
+      </div>
+      <div class="hero-meta">
+        <span><b>范围</b>：论文、开源代码、数据集、硬件、许可</span>
+        <span><b>方法</b>：逐条读源页面并标注复现状态</span>
+        <span><b>证据</b>：<a href="#method">等级与标记见第 1 节</a></span>
+        <span><b>结论</b>：<a href="#verdict">第 11 节</a></span>
+        <span><b>硬件判断</b>：<a href="#diana-wuji">第 9 节</a></span>
+      </div>
+      <div class="hero-tiles" aria-label="关键数字">
+        <div class="stat">
+          <svg class="stat-ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 3h6l2 2h5v10H3z" fill="none" stroke="currentColor" stroke-width="1.3"/></svg>
+          <b class="mono">27</b><span>收录条目</span><small>其中本页引用 22 篇</small>
+        </div>
+        <div class="stat">
+          <svg class="stat-ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 3a4 4 0 100 8 4 4 0 000-8zM2 15c0-2.2 2.7-4 6-4s6 1.8 6 4" fill="none" stroke="currentColor" stroke-width="1.3"/></svg>
+          <b class="mono">1</b><span>真机双臂工作</span><small>HandelBot</small>
+        </div>
+        <div class="stat">
+          <svg class="stat-ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M3 4h10v4H3zM3 10h10v4H3zM5 6h.01M5 12h.01" fill="none" stroke="currentColor" stroke-width="1.3"/></svg>
+          <b class="mono">0</b><span>公开真机数据集</span><small>学习型，零遥操作</small>
+        </div>
+        <div class="stat">
+          <svg class="stat-ico" viewBox="0 0 16 16" aria-hidden="true"><path d="M2 13l3-4 2 2 3-5 4 7" fill="none" stroke="currentColor" stroke-width="1.3"/></svg>
+          <b class="mono">0.79</b><span>单曲专家 F1</span><small>0.55 为未见曲通才</small>
+        </div>
+      </div>
+    </header>
+
+    <div class="intro-band">
+      <div class="intro-lead">
+        <p class="col-kicker">Overview · 摘要</p>
+        <p class="lead">
   2026 年 12 月，机器人弹钢琴的公开文献可以清楚地分成两段：1980–2010 年代
   用专用机构硬编码演奏历史曲目，2021 年以后用仿真强化学习训练 Shadow、Allegro
   一类灵巧手。两段之间几乎没有连续性。真正把“双臂 + 灵巧手 + 会学习的策略”同时放到
   真机上的公开工作，只有 HandelBot 一篇。
 </p>
+      </div>
+      <div class="box box-warn read-first">
+        <span class="box-title">先读这一段</span>
+        <p>
+          本页的每个条目都带复现状态标记。只有标 <span class="tag tag-code">代码已发布</span>
+          且许可允许的仓库才谈得上复现；标 <span class="tag tag-paper">仅论文</span>
+          的条目，最多能按论文参数重写。所有数字都是源页面的数字，我们没有跑过任何仓库。
+          凡标 <span class="tag tag-pending">待核实</span> 的，是本次未能从一手来源确认的条目。
+        </p>
+      </div>
+    </div>
 
-<div class="box box-warn">
-  <span class="box-title">先读这一段</span>
-  <p>
-    本页的每个条目都带复现状态标记。只有标 <span class="tag tag-code">代码已发布</span>
-    且许可允许的仓库才谈得上复现；标 <span class="tag tag-paper">仅论文</span>
-    的条目，最多能按论文参数重写。所有数字都是源页面的数字，我们没有跑过任何仓库。
-    凡标 <span class="tag tag-pending">待核实</span> 的，是本次未能从一手来源确认的条目。
-  </p>
-</div>
-
+    <section id="index" class="index-section">
+      <div class="section-head">
+        <div>
+          <p class="col-kicker">Research map · 章节索引</p>
+          <h2>报告路由</h2>
+        </div>
+        <p class="section-note">十三节不是平铺的长文，而是从证据到判断的固定顺序。每行给出条目数与跳转，左侧导航同源。</p>
+      </div>
+      <nav class="idx-list" aria-label="章节索引">
+      <a class="idx-row" href="#tldr">
+        <span class="idx-num mono">01</span>
+        <span class="idx-body"><span class="idx-title">一页结论</span><span class="idx-desc">七个数字、八条判断，先读这一段。</span></span>
+        <span class="idx-count">8 条判断</span>
+        <svg class="arrow" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 12L12 4M5 4h7v7" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>
+      </a>
+      <a class="idx-row" href="#method">
+        <span class="idx-num mono">02</span>
+        <span class="idx-body"><span class="idx-title">方法与证据等级</span><span class="idx-desc">材料来源、证据标记与置信度定义。</span></span>
+        <span class="idx-count">15 条定义</span>
+        <svg class="arrow" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 12L12 4M5 4h7v7" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>
+      </a>
+      <a class="idx-row" href="#eras">
+        <span class="idx-num mono">03</span>
+        <span class="idx-body"><span class="idx-title">两条断代：从 WABOT-2 到 sim2real</span><span class="idx-desc">专用机构结束，仿真强化学习开始，中间没有桥。</span></span>
+        <span class="idx-count">4 段</span>
+        <svg class="arrow" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 12L12 4M5 4h7v7" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>
+      </a>
+      <a class="idx-row" href="#methods">
+        <span class="idx-num mono">04</span>
+        <span class="idx-body"><span class="idx-title">方法地图</span><span class="idx-desc">八类做法、关键参数与已知失败模式。</span></span>
+        <span class="idx-count">8 个方法族</span>
+        <svg class="arrow" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 12L12 4M5 4h7v7" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>
+      </a>
+      <a class="idx-row" href="#repos">
+        <span class="idx-num mono">05</span>
+        <span class="idx-body"><span class="idx-title">可复现代码地图</span><span class="idx-desc">仓库状态、许可、复现梯队与跑不起来的名单。</span></span>
+        <span class="idx-count">17 个仓库</span>
+        <svg class="arrow" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 12L12 4M5 4h7v7" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>
+      </a>
+      <a class="idx-row" href="#data">
+        <span class="idx-num mono">06</span>
+        <span class="idx-body"><span class="idx-title">数据与许可</span><span class="idx-desc">能用来训练的东西，几乎都不能商用。</span></span>
+        <span class="idx-count">16 个数据集</span>
+        <svg class="arrow" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 12L12 4M5 4h7v7" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>
+      </a>
+      <a class="idx-row" href="#metrics">
+        <span class="idx-num mono">07</span>
+        <span class="idx-body"><span class="idx-title">为什么指标好看，听感一般</span><span class="idx-desc">帧级 F1 的加权缺陷与评测空白。</span></span>
+        <span class="idx-count">5 个指标</span>
+        <svg class="arrow" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 12L12 4M5 4h7v7" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>
+      </a>
+      <a class="idx-row" href="#hardware">
+        <span class="idx-num mono">08</span>
+        <span class="idx-body"><span class="idx-title">硬件现实与价格</span><span class="idx-desc">价格、指尖宽度、键力传感与踏板空白。</span></span>
+        <span class="idx-count">23 个条目</span>
+        <svg class="arrow" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 12L12 4M5 4h7v7" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>
+      </a>
+      <a class="idx-row" href="#diana-wuji">
+        <span class="idx-num mono">09</span>
+        <span class="idx-body"><span class="idx-title">Diana 7 + Wuji Hand 2</span><span class="idx-desc">螺栓能对上，但只到每手 5 键的演示。</span></span>
+        <span class="idx-count">25 项证据</span>
+        <svg class="arrow" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 12L12 4M5 4h7v7" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>
+      </a>
+      <a class="idx-row" href="#pico">
+        <span class="idx-num mono">10</span>
+        <span class="idx-body"><span class="idx-title">如果 PICO 要做：最小路线</span><span class="idx-desc">能复用什么，必须先建什么。</span></span>
+        <span class="idx-count">10 条路线</span>
+        <svg class="arrow" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 12L12 4M5 4h7v7" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>
+      </a>
+      <a class="idx-row" href="#verdict">
+        <span class="idx-num mono">11</span>
+        <span class="idx-body"><span class="idx-title">结论</span><span class="idx-desc">领域到哪一步，下一步做什么。</span></span>
+        <span class="idx-count">4 条建议</span>
+        <svg class="arrow" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 12L12 4M5 4h7v7" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>
+      </a>
+      <a class="idx-row" href="#unverified">
+        <span class="idx-num mono">12</span>
+        <span class="idx-body"><span class="idx-title">未核实清单</span><span class="idx-desc">十四件仍未从一手来源确认的事。</span></span>
+        <span class="idx-count">14 条</span>
+        <svg class="arrow" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 12L12 4M5 4h7v7" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>
+      </a>
+      <a class="idx-row" href="#refs">
+        <span class="idx-num mono">13</span>
+        <span class="idx-body"><span class="idx-title">参考文献与来源</span><span class="idx-desc">按主题分组的全部 URL。</span></span>
+        <span class="idx-count">80 条来源</span>
+        <svg class="arrow" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 12L12 4M5 4h7v7" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>
+      </a>
+      </nav>
+    </section>
 <section id="tldr">
 <h2><span class="num">01 / TL;DR</span>一页结论</h2>
 
-<div class="statgrid">
+  <div class="judge-band">
+  <div class="judge-col">
+    <p class="col-kicker">Editorial layer · 关键判断</p>
+    <h3 class="col-title">八条判断</h3>
+    <ol class="judge-list">
+      <li>
+        <details open>
+          <summary><span class="jnum">01</span><span class="jtitle">技术路线已经收敛，但只收敛在仿真里。</span><svg class="chev" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 6l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.5"/></svg></summary>
+          <div class="jbody"><p>2021 年后的论文基本都用 MIDI 目标 + 按键奖励 + 域随机化在 MuJoCo 里训练，
+    硬件是 Shadow Hand 或 Allegro。真机双臂只有 HandelBot 一篇
+    <span class="tag tag-code">代码已发布</span>，5 首曲、每手 3 指、30 分钟真机数据。</p></div>
+        </details>
+      </li>
+      <li>
+        <details open>
+          <summary><span class="jnum">02</span><span class="jtitle">唯一可维护的双臂仿真基准是 RoboPianist，但它已归档，训练语料 PIG 不可再分发。</span><svg class="chev" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 6l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.5"/></svg></summary>
+          <div class="jbody"><p>RoboPianist 是 Apache-2.0 代码，150 首曲，2×Shadow Hand；文档明确写 PIG
+    “不能随仓库再分发”<span class="tag tag-arch">已归档</span>。</p></div>
+        </details>
+      </li>
+      <li>
+        <details open>
+          <summary><span class="jnum">03</span><span class="jtitle">没有任何公开的真机钢琴遥操作/演示数据集。</span><svg class="chev" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 6l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.5"/></svg></summary>
+          <div class="jbody"><p>RP1M 是仿真的（CC-BY-4.0）；FürElise、PianoMotion10M 是人的手，从视频重建。
+    HandelBot 的 30 分钟真机数据没有作为数据集发布。</p></div>
+        </details>
+      </li>
+      <li>
+        <details open>
+          <summary><span class="jnum">04</span><span class="jtitle">主指标帧级按键 F1 会系统性地抬高分数。</span><svg class="chev" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 6l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.5"/></svg></summary>
+          <div class="jbody"><p>它按时间步加权：一个按住的全音符贡献几百个正确步，一个十六分音符只贡献几步；
+    力度被显式忽略；踏板只是一个二值标量；每篇论文自选 5 首曲，数字不可横比。</p></div>
+        </details>
+      </li>
+      <li>
+        <details open>
+          <summary><span class="jnum">05</span><span class="jtitle">踏板是明确的空白。</span><svg class="chev" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 6l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.5"/></svg></summary>
+          <div class="jbody"><p>仿真里 sustain 是动作最后一维、由钢琴模型直接施加；真机上
+    Zeulner、HandelBot、GAP、MDPI 两阶段都没有描述踏板执行器（唯一例外是 PianoTalk 的 IoT 单踏板，非学习型，且只有延音一个踏板）。</p></div>
+        </details>
+      </li>
+      <li>
+        <details open>
+          <summary><span class="jnum">06</span><span class="jtitle">指尖几何是硬伤。</span><svg class="chev" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 6l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.5"/></svg></summary>
+          <div class="jbody"><p>Allegro 原装指尖比 23.5 mm 的白键宽，LASR 团队必须 3D 打印薄指尖才能一次只按一个键；
+    HandelBot 作者写自己的手“远大于普通人的手”。Wuji 的指尖垫 15.8×16.3 mm
+    虽然窄于一个键，但食指到小指的跨度只有 102.7 mm，够不到 164–165 mm 的八度——
+    每手只能覆盖约 5 个键，和弦与八度都受限。</p></div>
+        </details>
+      </li>
+      <li>
+        <details open>
+          <summary><span class="jnum">07</span><span class="jtitle">许可像刀锋。</span><svg class="chev" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 6l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.5"/></svg></summary>
+          <div class="jbody"><p>大家都在用的语料（MAESTRO、ASAP、PIG、PianoMotion10M、FürElise、Aria-MIDI）
+    几乎全是非商用；钢琴专用资产里只有 ATEPP、GiantMIDI-Piano、RP1M、PDMX
+    的许可可以商用。PIG 只允许“非营利学术使用”，且没有公开的商用授权路径。</p></div>
+        </details>
+      </li>
+      <li>
+        <details open>
+          <summary><span class="jnum">08</span><span class="jtitle">Diana 7 + Wuji Hand 2 螺栓能对上，钢琴上没人做过。</span><svg class="chev" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 6l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.5"/></svg></summary>
+          <div class="jbody"><p>两侧都是 ISO 9409-1-50-4-M6，Wuji 随箱的转接板是 49 mm 圆上的 4×6.2 mm 长圆孔 M6 板（跨 50 PCD），
+    能栓、但没有定位凸台或销孔（不是完整 ISO 配合）。手 830 g 对 7 kg 负载只占 12%。
+    没有公开的复合模型、没有 2.3 的模型（只有 2.2）、没有钢琴指尖几何、没有掌面标定。
+    判断：可做一台可信的 5 键演示机；整曲需要臂的腕部运动和力标定。
+    <a href="#verdict">判断见第 9 节</a>。</p></div>
+        </details>
+      </li>
+    </ol>
+  </div>
+  <aside class="log-col">
+    <p class="col-kicker">Key figures · 关键数字</p>
+    <h3 class="col-title">七个数字</h3>
+    <div class="statgrid">
   <div class="stat"><b>27</b><span>M1 收录的学术/实验室条目；本页引用 22 篇</span></div>
   <div class="stat"><b>1</b><span>公开的真机双臂 + 灵巧手工作（HandelBot）</span></div>
   <div class="stat"><b>0</b><span>公开的真机钢琴演示数据集</span></div>
@@ -97,56 +305,21 @@
   <div class="stat"><b>102.7 mm</b><span>Wuji 食指—小指跨度 vs 164–165 mm 八度</span></div>
   <div class="stat"><b>0.79</b><span>RoboPianist 单曲专家 F1；0.55 为 OmniPianist 未见曲通才</span></div>
 </div>
-
-<ul>
-  <li>
-    <strong>技术路线已经收敛，但只收敛在仿真里。</strong>
-    2021 年后的论文基本都用 MIDI 目标 + 按键奖励 + 域随机化在 MuJoCo 里训练，
-    硬件是 Shadow Hand 或 Allegro。真机双臂只有 HandelBot 一篇
-    <span class="tag tag-code">代码已发布</span>，5 首曲、每手 3 指、30 分钟真机数据。
-  </li>
-  <li>
-    <strong>唯一可维护的双臂仿真基准是 RoboPianist，但它已归档，训练语料 PIG 不可再分发。</strong>
-    RoboPianist 是 Apache-2.0 代码，150 首曲，2×Shadow Hand；文档明确写 PIG
-    “不能随仓库再分发”<span class="tag tag-arch">已归档</span>。
-  </li>
-  <li>
-    <strong>没有任何公开的真机钢琴遥操作/演示数据集。</strong>
-    RP1M 是仿真的（CC-BY-4.0）；FürElise、PianoMotion10M 是人的手，从视频重建。
-    HandelBot 的 30 分钟真机数据没有作为数据集发布。
-  </li>
-  <li>
-    <strong>主指标帧级按键 F1 会系统性地抬高分数。</strong>
-    它按时间步加权：一个按住的全音符贡献几百个正确步，一个十六分音符只贡献几步；
-    力度被显式忽略；踏板只是一个二值标量；每篇论文自选 5 首曲，数字不可横比。
-  </li>
-  <li>
-    <strong>踏板是明确的空白。</strong>
-    仿真里 sustain 是动作最后一维、由钢琴模型直接施加；真机上
-    Zeulner、HandelBot、GAP、MDPI 两阶段都没有描述踏板执行器（唯一例外是 PianoTalk 的 IoT 单踏板，非学习型，且只有延音一个踏板）。
-  </li>
-  <li>
-    <strong>指尖几何是硬伤。</strong>
-    Allegro 原装指尖比 23.5 mm 的白键宽，LASR 团队必须 3D 打印薄指尖才能一次只按一个键；
-    HandelBot 作者写自己的手“远大于普通人的手”。Wuji 的指尖垫 15.8×16.3 mm
-    虽然窄于一个键，但食指到小指的跨度只有 102.7 mm，够不到 164–165 mm 的八度——
-    每手只能覆盖约 5 个键，和弦与八度都受限。
-  </li>
-  <li>
-    <strong>许可像刀锋。</strong>
-    大家都在用的语料（MAESTRO、ASAP、PIG、PianoMotion10M、FürElise、Aria-MIDI）
-    几乎全是非商用；钢琴专用资产里只有 ATEPP、GiantMIDI-Piano、RP1M、PDMX
-    的许可可以商用。PIG 只允许“非营利学术使用”，且没有公开的商用授权路径。
-  </li>
-  <li>
-    <strong>Diana 7 + Wuji Hand 2 螺栓能对上，钢琴上没人做过。</strong>
-    两侧都是 ISO 9409-1-50-4-M6，Wuji 随箱的转接板是 49 mm 圆上的 4×6.2 mm 长圆孔 M6 板（跨 50 PCD），
-    能栓、但没有定位凸台或销孔（不是完整 ISO 配合）。手 830 g 对 7 kg 负载只占 12%。
-    没有公开的复合模型、没有 2.3 的模型（只有 2.2）、没有钢琴指尖几何、没有掌面标定。
-    判断：可做一台可信的 5 键演示机；整曲需要臂的腕部运动和力标定。
-    <a href="#verdict">判断见第 9 节</a>。
-  </li>
-</ul>
+    <p class="col-kicker">Content log · 核查记录</p>
+    <h3 class="col-title">最近更新</h3>
+    <ol class="log-list">
+      <li><span class="log-date mono">12/11</span><div><b>M6 完成 Diana 7 + Wuji Hand 2 复核</b><span>接口、负载、钢琴适配</span></div></li>
+      <li><span class="log-date mono">12/11</span><div><b>全部来源当天读取</b><span>80 条 URL，未逐篇读全文</span></div></li>
+      <li><span class="log-date mono">12/11</span><div><b>价格与许可口径复核</b><span>Wuji 单只经销价补 usrobotstore 来源</span></div></li>
+      <li><span class="log-date mono">12/11</span><div><b>移动端表格提示扩到 900 px</b><span>窄屏可横向滑动读全表</span></div></li>
+      <li><span class="log-date mono">12/11</span><div><b>内容提交 dff679d</b><span>勘误与补充请开 issue</span></div></li>
+    </ol>
+    <div class="box log-note">
+      <span class="box-title">阅读方式</span>
+      <p>左栏八条判断可展开；右栏是这轮调研的时间线。所有数字都来自源页面，我们没有运行过任何仓库。</p>
+    </div>
+  </aside>
+  </div>
 </section>
 
 <section id="method">
@@ -372,134 +545,230 @@
   按默认版权处理，商用前必须联系作者。
 </p>
 
-<div class="table-wrap">
-<table class="wide">
-  <caption>表 4 · 公开仓库与真实状态（★ / 最后推送 / 许可 / 策略 / 仿真 / 硬件）</caption>
-  <thead>
-    <tr><th>状态</th><th>仓库</th><th>★</th><th>最后推送</th><th>许可</th><th>策略</th><th>仿真</th><th>硬件</th><th>备注</th></tr>
-  </thead>
-  <tbody>
-    <tr>
-      <td><span class="tag tag-code">代码</span><span class="tag tag-arch">已归档</span></td>
-      <td><code>google-research/robopianist</code></td>
-      <td class="num">737</td><td class="num">2024-11-02</td><td>Apache-2.0</td>
-      <td>RL</td><td>MuJoCo</td><td>2× Shadow Hand，88 键</td>
-      <td>唯一基准；45 维动作；PIG 不可再分发；2024-11 归档</td>
-    </tr>
-    <tr>
-      <td><span class="tag tag-code">代码</span></td>
-      <td><code>kevinzakka/robopianist-rl</code></td>
-      <td class="num">62</td><td class="num">2023-09-21</td><td>Apache-2.0</td>
-      <td>DroQ/JAX</td><td>MuJoCo</td><td>Shadow</td><td>训练代码拆分版，已陈旧</td>
-    </tr>
-    <tr>
-      <td><span class="tag tag-code">代码</span></td>
-      <td><code>sNiper-Qian/pianomime</code></td>
-      <td class="num">80</td><td class="num">2025-04-04</td><td>无</td>
-      <td>BC + 残差 RL</td><td>MuJoCo fork</td><td>2× Shadow</td>
-      <td>47 维；约 15 Hz 推理；数据与 ckpt 在 Google Drive</td>
-    </tr>
-    <tr>
-      <td><span class="tag tag-code">代码</span></td>
-      <td><code>amberxie88/handelbot</code></td>
-      <td class="num">35</td><td class="num">2026-03-13</td><td>无</td>
-      <td>真机残差 RL</td><td>ManiSkill</td><td>2× Tesollo DG-5F + Panda/FR3</td>
-      <td>唯一真机双臂；5 曲 / 30 分钟；ManiSkill 环境 + DG-5F 驱动</td>
-    </tr>
-    <tr>
-      <td><span class="tag tag-code">代码</span></td>
-      <td><code>SAIL-Research-Lab/omnipiano</code></td>
-      <td class="num">18</td><td class="num">2026-12-02</td><td>Apache-2.0</td>
-      <td>36 基线</td><td>MuJoCo fork</td><td>1–5× Shadow，111 维</td>
-      <td>912 任务；受限分区优于自由；仍在更新</td>
-    </tr>
-    <tr>
-      <td><span class="tag tag-code">代码</span></td>
-      <td><code>lasr-lab/learning-to-play-piano</code></td>
-      <td class="num">29</td><td class="num">2026-04-01</td><td>MIT</td>
-      <td>Sim2Real2Sim</td><td>MuJoCo</td><td>1× Allegro v4 + xArm7 + 49e</td>
-      <td>单手真机；F1 0.881；许可最好的真机代码</td>
-    </tr>
-    <tr>
-      <td><span class="tag tag-code">代码</span></td>
-      <td><code>changchuanyong/rbpianist_cl</code></td>
-      <td class="num">0</td><td class="num">2026-11-12</td><td>无</td>
-      <td>固定 40 音计划</td><td>MuJoCo 被动键</td><td>2× RM75 + 2× L20</td>
-      <td>中文双臂 ROS 2 栈；未做真机验证；真机路径拒绝和弦</td>
-    </tr>
-    <tr>
-      <td><span class="tag tag-code">代码</span></td>
-      <td><code>simonkruelle/Wuji-Quartet</code></td>
-      <td class="num">3</td><td class="num">2026-12-06</td><td>无</td>
-      <td>SBTO 采样优化</td><td>MuJoCo</td><td>2× Wuji Hand 2.2，真立式琴</td>
-      <td>40 关节；仿真 62/62 音；8–17 分钟搜索；腕固定</td>
-    </tr>
-    <tr>
-      <td><span class="tag tag-code">代码</span></td>
-      <td><code>ctxnn/rei-piano</code></td>
-      <td class="num">0</td><td class="num">2026-11-18</td><td>MIT</td>
-      <td>SAC/JAX</td><td>MuJoCo</td><td>Unitree G1 + 2× Shadow</td>
-      <td>F1 0.905；策略在 HF；仿真</td>
-    </tr>
-    <tr>
-      <td><span class="tag tag-code">代码</span></td>
-      <td><code>well-balanced/cantabile</code></td>
-      <td class="num">0</td><td class="num">2026-08-31</td><td>无</td>
-      <td>SAC 副本</td><td>MuJoCo fork</td><td>Shadow</td>
-      <td>README 仅 12 字节；代码散在 env/ 与 rl/</td>
-    </tr>
-    <tr>
-      <td><span class="tag tag-code">代码</span></td>
-      <td><code>APRProject/APRPianist</code></td>
-      <td class="num">8</td><td class="num">2026-03-07</td><td>无</td>
-      <td>APR + PPO</td><td>MuJoCo fork</td><td>Shadow + Quest 重定向</td>
-      <td>VR 数据专家特征</td>
-    </tr>
-    <tr>
-      <td><span class="tag tag-code">代码</span><span class="tag tag-paper">无政策</span></td>
-      <td><code>bot-hoven/bothoven-sim</code></td>
-      <td class="num">0</td><td class="num">2025-06-02</td><td>Apache-2.0</td>
-      <td>RL</td><td>MuJoCo fork</td><td>自制 11 关节手</td>
-      <td>学生项目</td>
-    </tr>
-    <tr>
-      <td><span class="tag tag-code">代码</span><span class="tag tag-paper">仅推理</span></td>
-      <td><code>datawhalechina/every-embodied</code></td>
-      <td class="num">4.7k</td><td class="num">2026-12-11</td><td>NOASSERTION</td>
-      <td>G0.5 VLA + IK</td><td>MuJoCo fork</td><td>Galaxea R1 Pro + 2× Shadow</td>
-      <td>搬移—恢复 demo</td>
-    </tr>
-    <tr>
-      <td><span class="tag tag-stub">代码桩</span></td>
-      <td><code>taco-group/PANDORA</code></td>
-      <td class="num">9</td><td class="num">2025-03-27</td><td>MIT</td>
-      <td>扩散</td><td>RoboPianist</td><td>Shadow</td>
-      <td>只有 README/LICENSE/页面；ckpt 是 130 B 的 LFS 指针；无源码</td>
-    </tr>
-    <tr>
-      <td><span class="tag tag-stub">单补丁</span></td>
-      <td><code>zhaoyi11/robopianist-rp1m</code> 分支 <code>rp1m</code></td>
-      <td class="num">1</td><td class="num">2025-10-01</td><td>Apache-2.0</td>
-      <td>仅 OT 奖励</td><td>RoboPianist</td><td>Shadow</td>
-      <td>单 commit ad4ca3d6；无 DroQ 循环、无 ckpt</td>
-    </tr>
-    <tr>
-      <td><span class="tag tag-code">代码</span><span class="tag tag-arch">部分</span></td>
-      <td><code>ac-93/tactile_gym</code></td>
-      <td class="num">188</td><td class="num">2023-01-25</td><td>GPL-3.0</td>
-      <td>SAC / PyBullet</td><td>PyBullet</td><td>1× Allegro + 触觉</td>
-      <td>钢琴环境已不在主分支</td>
-    </tr>
-    <tr>
-      <td><span class="tag tag-code">代码</span><span class="tag tag-arch">部分</span></td>
-      <td><code>meetsitaram/g1-piano-play</code></td>
-      <td class="num">0</td><td class="num">2025-12-30</td><td>无</td>
-      <td>PPO</td><td>Isaac Lab</td><td>G1 坐姿，仅手臂</td>
-      <td>10 维；第一阶段只碰键，无整曲</td>
-    </tr>
-  </tbody>
-</table>
-</div>
+<p class="table-note">表 4 · 公开仓库与真实状态（★ / 最后推送 / 许可 / 策略 / 仿真 / 硬件）</p>
+  <div class="repo-grid">
+    <article class="repo-card">
+      <div class="repo-tags"><span class="tag tag-code">代码</span><span class="tag tag-arch">已归档</span></div>
+      <h4><code>google-research/robopianist</code></h4>
+      <dl class="repo-meta">
+        <div><dt>★</dt><dd class="mono">737</dd></div>
+        <div><dt>最后推送</dt><dd class="mono">2024-11-02</dd></div>
+        <div><dt>许可</dt><dd>Apache-2.0</dd></div>
+        <div><dt>策略</dt><dd>RL</dd></div>
+        <div><dt>仿真</dt><dd>MuJoCo</dd></div>
+        <div><dt>硬件</dt><dd>2× Shadow Hand，88 键</dd></div>
+      </dl>
+      <p class="repo-note"><span class="repo-note-label">备注</span>唯一基准；45 维动作；PIG 不可再分发；2024-11 归档</p>
+    </article>
+    <article class="repo-card">
+      <div class="repo-tags"><span class="tag tag-code">代码</span></div>
+      <h4><code>kevinzakka/robopianist-rl</code></h4>
+      <dl class="repo-meta">
+        <div><dt>★</dt><dd class="mono">62</dd></div>
+        <div><dt>最后推送</dt><dd class="mono">2023-09-21</dd></div>
+        <div><dt>许可</dt><dd>Apache-2.0</dd></div>
+        <div><dt>策略</dt><dd>DroQ/JAX</dd></div>
+        <div><dt>仿真</dt><dd>MuJoCo</dd></div>
+        <div><dt>硬件</dt><dd>Shadow</dd></div>
+      </dl>
+      <p class="repo-note"><span class="repo-note-label">备注</span>训练代码拆分版，已陈旧</p>
+    </article>
+    <article class="repo-card">
+      <div class="repo-tags"><span class="tag tag-code">代码</span></div>
+      <h4><code>sNiper-Qian/pianomime</code></h4>
+      <dl class="repo-meta">
+        <div><dt>★</dt><dd class="mono">80</dd></div>
+        <div><dt>最后推送</dt><dd class="mono">2025-04-04</dd></div>
+        <div><dt>许可</dt><dd>无</dd></div>
+        <div><dt>策略</dt><dd>BC + 残差 RL</dd></div>
+        <div><dt>仿真</dt><dd>MuJoCo fork</dd></div>
+        <div><dt>硬件</dt><dd>2× Shadow</dd></div>
+      </dl>
+      <p class="repo-note"><span class="repo-note-label">备注</span>47 维；约 15 Hz 推理；数据与 ckpt 在 Google Drive</p>
+    </article>
+    <article class="repo-card">
+      <div class="repo-tags"><span class="tag tag-code">代码</span></div>
+      <h4><code>amberxie88/handelbot</code></h4>
+      <dl class="repo-meta">
+        <div><dt>★</dt><dd class="mono">35</dd></div>
+        <div><dt>最后推送</dt><dd class="mono">2026-03-13</dd></div>
+        <div><dt>许可</dt><dd>无</dd></div>
+        <div><dt>策略</dt><dd>真机残差 RL</dd></div>
+        <div><dt>仿真</dt><dd>ManiSkill</dd></div>
+        <div><dt>硬件</dt><dd>2× Tesollo DG-5F + Panda/FR3</dd></div>
+      </dl>
+      <p class="repo-note"><span class="repo-note-label">备注</span>唯一真机双臂；5 曲 / 30 分钟；ManiSkill 环境 + DG-5F 驱动</p>
+    </article>
+    <article class="repo-card">
+      <div class="repo-tags"><span class="tag tag-code">代码</span></div>
+      <h4><code>SAIL-Research-Lab/omnipiano</code></h4>
+      <dl class="repo-meta">
+        <div><dt>★</dt><dd class="mono">18</dd></div>
+        <div><dt>最后推送</dt><dd class="mono">2026-12-02</dd></div>
+        <div><dt>许可</dt><dd>Apache-2.0</dd></div>
+        <div><dt>策略</dt><dd>36 基线</dd></div>
+        <div><dt>仿真</dt><dd>MuJoCo fork</dd></div>
+        <div><dt>硬件</dt><dd>1–5× Shadow，111 维</dd></div>
+      </dl>
+      <p class="repo-note"><span class="repo-note-label">备注</span>912 任务；受限分区优于自由；仍在更新</p>
+    </article>
+    <article class="repo-card">
+      <div class="repo-tags"><span class="tag tag-code">代码</span></div>
+      <h4><code>lasr-lab/learning-to-play-piano</code></h4>
+      <dl class="repo-meta">
+        <div><dt>★</dt><dd class="mono">29</dd></div>
+        <div><dt>最后推送</dt><dd class="mono">2026-04-01</dd></div>
+        <div><dt>许可</dt><dd>MIT</dd></div>
+        <div><dt>策略</dt><dd>Sim2Real2Sim</dd></div>
+        <div><dt>仿真</dt><dd>MuJoCo</dd></div>
+        <div><dt>硬件</dt><dd>1× Allegro v4 + xArm7 + 49e</dd></div>
+      </dl>
+      <p class="repo-note"><span class="repo-note-label">备注</span>单手真机；F1 0.881；许可最好的真机代码</p>
+    </article>
+    <article class="repo-card">
+      <div class="repo-tags"><span class="tag tag-code">代码</span></div>
+      <h4><code>changchuanyong/rbpianist_cl</code></h4>
+      <dl class="repo-meta">
+        <div><dt>★</dt><dd class="mono">0</dd></div>
+        <div><dt>最后推送</dt><dd class="mono">2026-11-12</dd></div>
+        <div><dt>许可</dt><dd>无</dd></div>
+        <div><dt>策略</dt><dd>固定 40 音计划</dd></div>
+        <div><dt>仿真</dt><dd>MuJoCo 被动键</dd></div>
+        <div><dt>硬件</dt><dd>2× RM75 + 2× L20</dd></div>
+      </dl>
+      <p class="repo-note"><span class="repo-note-label">备注</span>中文双臂 ROS 2 栈；未做真机验证；真机路径拒绝和弦</p>
+    </article>
+    <article class="repo-card">
+      <div class="repo-tags"><span class="tag tag-code">代码</span></div>
+      <h4><code>simonkruelle/Wuji-Quartet</code></h4>
+      <dl class="repo-meta">
+        <div><dt>★</dt><dd class="mono">3</dd></div>
+        <div><dt>最后推送</dt><dd class="mono">2026-12-06</dd></div>
+        <div><dt>许可</dt><dd>无</dd></div>
+        <div><dt>策略</dt><dd>SBTO 采样优化</dd></div>
+        <div><dt>仿真</dt><dd>MuJoCo</dd></div>
+        <div><dt>硬件</dt><dd>2× Wuji Hand 2.2，真立式琴</dd></div>
+      </dl>
+      <p class="repo-note"><span class="repo-note-label">备注</span>40 关节；仿真 62/62 音；8–17 分钟搜索；腕固定</p>
+    </article>
+    <article class="repo-card">
+      <div class="repo-tags"><span class="tag tag-code">代码</span></div>
+      <h4><code>ctxnn/rei-piano</code></h4>
+      <dl class="repo-meta">
+        <div><dt>★</dt><dd class="mono">0</dd></div>
+        <div><dt>最后推送</dt><dd class="mono">2026-11-18</dd></div>
+        <div><dt>许可</dt><dd>MIT</dd></div>
+        <div><dt>策略</dt><dd>SAC/JAX</dd></div>
+        <div><dt>仿真</dt><dd>MuJoCo</dd></div>
+        <div><dt>硬件</dt><dd>Unitree G1 + 2× Shadow</dd></div>
+      </dl>
+      <p class="repo-note"><span class="repo-note-label">备注</span>F1 0.905；策略在 HF；仿真</p>
+    </article>
+    <article class="repo-card">
+      <div class="repo-tags"><span class="tag tag-code">代码</span></div>
+      <h4><code>well-balanced/cantabile</code></h4>
+      <dl class="repo-meta">
+        <div><dt>★</dt><dd class="mono">0</dd></div>
+        <div><dt>最后推送</dt><dd class="mono">2026-08-31</dd></div>
+        <div><dt>许可</dt><dd>无</dd></div>
+        <div><dt>策略</dt><dd>SAC 副本</dd></div>
+        <div><dt>仿真</dt><dd>MuJoCo fork</dd></div>
+        <div><dt>硬件</dt><dd>Shadow</dd></div>
+      </dl>
+      <p class="repo-note"><span class="repo-note-label">备注</span>README 仅 12 字节；代码散在 env/ 与 rl/</p>
+    </article>
+    <article class="repo-card">
+      <div class="repo-tags"><span class="tag tag-code">代码</span></div>
+      <h4><code>APRProject/APRPianist</code></h4>
+      <dl class="repo-meta">
+        <div><dt>★</dt><dd class="mono">8</dd></div>
+        <div><dt>最后推送</dt><dd class="mono">2026-03-07</dd></div>
+        <div><dt>许可</dt><dd>无</dd></div>
+        <div><dt>策略</dt><dd>APR + PPO</dd></div>
+        <div><dt>仿真</dt><dd>MuJoCo fork</dd></div>
+        <div><dt>硬件</dt><dd>Shadow + Quest 重定向</dd></div>
+      </dl>
+      <p class="repo-note"><span class="repo-note-label">备注</span>VR 数据专家特征</p>
+    </article>
+    <article class="repo-card">
+      <div class="repo-tags"><span class="tag tag-code">代码</span><span class="tag tag-paper">无政策</span></div>
+      <h4><code>bot-hoven/bothoven-sim</code></h4>
+      <dl class="repo-meta">
+        <div><dt>★</dt><dd class="mono">0</dd></div>
+        <div><dt>最后推送</dt><dd class="mono">2025-06-02</dd></div>
+        <div><dt>许可</dt><dd>Apache-2.0</dd></div>
+        <div><dt>策略</dt><dd>RL</dd></div>
+        <div><dt>仿真</dt><dd>MuJoCo fork</dd></div>
+        <div><dt>硬件</dt><dd>自制 11 关节手</dd></div>
+      </dl>
+      <p class="repo-note"><span class="repo-note-label">备注</span>学生项目</p>
+    </article>
+    <article class="repo-card">
+      <div class="repo-tags"><span class="tag tag-code">代码</span><span class="tag tag-paper">仅推理</span></div>
+      <h4><code>datawhalechina/every-embodied</code></h4>
+      <dl class="repo-meta">
+        <div><dt>★</dt><dd class="mono">4.7k</dd></div>
+        <div><dt>最后推送</dt><dd class="mono">2026-12-11</dd></div>
+        <div><dt>许可</dt><dd>NOASSERTION</dd></div>
+        <div><dt>策略</dt><dd>G0.5 VLA + IK</dd></div>
+        <div><dt>仿真</dt><dd>MuJoCo fork</dd></div>
+        <div><dt>硬件</dt><dd>Galaxea R1 Pro + 2× Shadow</dd></div>
+      </dl>
+      <p class="repo-note"><span class="repo-note-label">备注</span>搬移—恢复 demo</p>
+    </article>
+    <article class="repo-card">
+      <div class="repo-tags"><span class="tag tag-stub">代码桩</span></div>
+      <h4><code>taco-group/PANDORA</code></h4>
+      <dl class="repo-meta">
+        <div><dt>★</dt><dd class="mono">9</dd></div>
+        <div><dt>最后推送</dt><dd class="mono">2025-03-27</dd></div>
+        <div><dt>许可</dt><dd>MIT</dd></div>
+        <div><dt>策略</dt><dd>扩散</dd></div>
+        <div><dt>仿真</dt><dd>RoboPianist</dd></div>
+        <div><dt>硬件</dt><dd>Shadow</dd></div>
+      </dl>
+      <p class="repo-note"><span class="repo-note-label">备注</span>只有 README/LICENSE/页面；ckpt 是 130 B 的 LFS 指针；无源码</p>
+    </article>
+    <article class="repo-card">
+      <div class="repo-tags"><span class="tag tag-stub">单补丁</span></div>
+      <h4><code>zhaoyi11/robopianist-rp1m</code> 分支 <code>rp1m</code></h4>
+      <dl class="repo-meta">
+        <div><dt>★</dt><dd class="mono">1</dd></div>
+        <div><dt>最后推送</dt><dd class="mono">2025-10-01</dd></div>
+        <div><dt>许可</dt><dd>Apache-2.0</dd></div>
+        <div><dt>策略</dt><dd>仅 OT 奖励</dd></div>
+        <div><dt>仿真</dt><dd>RoboPianist</dd></div>
+        <div><dt>硬件</dt><dd>Shadow</dd></div>
+      </dl>
+      <p class="repo-note"><span class="repo-note-label">备注</span>单 commit ad4ca3d6；无 DroQ 循环、无 ckpt</p>
+    </article>
+    <article class="repo-card">
+      <div class="repo-tags"><span class="tag tag-code">代码</span><span class="tag tag-arch">部分</span></div>
+      <h4><code>ac-93/tactile_gym</code></h4>
+      <dl class="repo-meta">
+        <div><dt>★</dt><dd class="mono">188</dd></div>
+        <div><dt>最后推送</dt><dd class="mono">2023-01-25</dd></div>
+        <div><dt>许可</dt><dd>GPL-3.0</dd></div>
+        <div><dt>策略</dt><dd>SAC / PyBullet</dd></div>
+        <div><dt>仿真</dt><dd>PyBullet</dd></div>
+        <div><dt>硬件</dt><dd>1× Allegro + 触觉</dd></div>
+      </dl>
+      <p class="repo-note"><span class="repo-note-label">备注</span>钢琴环境已不在主分支</p>
+    </article>
+    <article class="repo-card">
+      <div class="repo-tags"><span class="tag tag-code">代码</span><span class="tag tag-arch">部分</span></div>
+      <h4><code>meetsitaram/g1-piano-play</code></h4>
+      <dl class="repo-meta">
+        <div><dt>★</dt><dd class="mono">0</dd></div>
+        <div><dt>最后推送</dt><dd class="mono">2025-12-30</dd></div>
+        <div><dt>许可</dt><dd>无</dd></div>
+        <div><dt>策略</dt><dd>PPO</dd></div>
+        <div><dt>仿真</dt><dd>Isaac Lab</dd></div>
+        <div><dt>硬件</dt><dd>G1 坐姿，仅手臂</dd></div>
+      </dl>
+      <p class="repo-note"><span class="repo-note-label">备注</span>10 维；第一阶段只碰键，无整曲</p>
+    </article>
+  </div>
 
 <h3>5.1 复现梯队</h3>
 
@@ -784,10 +1053,11 @@
   不是一台 88 键钢琴。</strong>
 </p>
 
-<figure id="fig-diana7">
+<figure id="fig-diana7" class="fig-card">
   <img src="assets/diana7-two-arms.jpg" alt="两台银黑色的 Diana 7 七轴机械臂并排站在深色背景前，腕部末端法兰朝向镜头，没有安装末端执行器。" width="1501" height="1154" loading="lazy">
   <figcaption>
-    <span class="fig-label">图 1</span>两台 Diana 7 七轴力控臂，腕部末端为空，可见法兰面。
+    <div class="fig-tags"><span class="tag tag-label">图 1</span><span class="tag">产品渲染</span><span class="tag tag-b">置信度 B</span></div>
+    两台 Diana 7 七轴力控臂，腕部末端为空，可见法兰面。
     <span class="prov">
       <b>来源</b>：Agile Robots（思灵机器人）官方产品页
       <a href="https://www.tacbot.cn/Diana7/">tacbot.cn/Diana7</a>，2026-12-11 抓取。
@@ -900,10 +1170,11 @@
 </table>
 </div>
 
-<figure id="fig-wuji-front">
+<figure id="fig-wuji-front" class="fig-card">
   <img src="assets/wuji-hand2-front.jpg" alt="WUJI Hand 2 的黑色五指手正面产品渲染，五指张开，可见每根手指的四个关节与浅色关节轴。" width="1080" height="1440" loading="lazy">
   <figcaption>
-    <span class="fig-label">图 2</span>WUJI Hand 2 正面：五指各 4 个串联关节，掌心朝下。
+    <div class="fig-tags"><span class="tag tag-label">图 2</span><span class="tag">产品渲染</span><span class="tag tag-b">置信度 B</span></div>
+    WUJI Hand 2 正面：五指各 4 个串联关节，掌心朝下。
     <span class="prov">
       <b>来源</b>：HumansX（Wuji Hand 2 日本授权经销商）产品页
       <a href="https://humansx.co.jp/en/products/wuji-hand2/">humansx.co.jp</a>，2026-12-11 抓取。
@@ -914,10 +1185,11 @@
   </figcaption>
 </figure>
 
-<figure id="fig-wuji-side">
+<figure id="fig-wuji-side" class="fig-card">
   <img src="assets/wuji-hand2-side.jpg" alt="WUJI Hand 2 的侧面产品渲染，手指向上伸展，显示指节、线缆与腕部连接段。" width="1600" height="900" loading="lazy">
   <figcaption>
-    <span class="fig-label">图 3</span>WUJI Hand 2 侧面：指节堆叠与腕部连接段。
+    <div class="fig-tags"><span class="tag tag-label">图 3</span><span class="tag">产品渲染</span><span class="tag tag-b">置信度 B</span></div>
+    WUJI Hand 2 侧面：指节堆叠与腕部连接段。
     <span class="prov">
       <b>来源</b>：HumansX 产品页，同上。2026-12-11 抓取。
       <b>性质与置信度</b>：产品渲染。能证明腕部与掌背的厚度、线缆出口位置；
@@ -1226,9 +1498,8 @@
 
 <p class="toplink"><a href="#main">回到顶部 ↑</a></p>
 
-</main>
-</div>
-</div>
+  </main>
+  </div>
 
 <footer class="footer">
   <div class="wrap">
@@ -1249,6 +1520,7 @@
     </p>
   </div>
 </footer>
-
+</div>
+</div>
 </body>
 </html>
