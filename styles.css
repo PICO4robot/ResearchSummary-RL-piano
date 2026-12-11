@@ -506,7 +506,7 @@ caption {
   border-bottom: 1px solid var(--rule);
 }
 
-@media (max-width: 600px) {
+@media (max-width: 900px) {
   .table-wrap {
     position: relative;
     background-image: linear-gradient(to left, var(--paper-2), transparent 2.5rem);

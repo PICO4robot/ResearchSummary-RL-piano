@@ -8,7 +8,7 @@
 <meta name="author" content="PICO4robot">
 <meta property="og:type" content="article">
 <meta property="og:title" content="机器人弹钢琴：现状、可复现代码、数据许可与硬件现实">
-<meta property="og:description" content="诚实的状态报告：真机双臂只有一篇，指标会骗人，踏板没人踩，指尖比琴键宽。">
+<meta property="og:description" content="诚实的状态报告：真机双臂只有一篇，指标会骗人，踏板几乎没人踩，指尖比琴键宽。">
 <meta property="og:image" content="https://pico4robot.github.io/ResearchSummary-RL-piano/assets/diana7-two-arms.jpg">
 <link rel="canonical" href="https://pico4robot.github.io/ResearchSummary-RL-piano/">
 <meta name="theme-color" content="#fbfaf7" media="(prefers-color-scheme: light)">
@@ -1096,7 +1096,7 @@
   <li>PIG 的商用授权路径：没有公开价格或条款。</li>
   <li>Disklavier 1024 级是营销口径，标准型号仍是 127 级 MIDI；传感器噪声底未测。</li>
   <li>所有价格是单源报价，未向厂商确认。</li>
-  <li>Diana 7 臂展有 910 mm（官方概览）、923 mm（产品 flyer）、855 mm（同页对比表）三个口径，官方未统一；本页写 910–923 mm。</li>
+  <li>Diana 7 臂展有 910 mm（官方概览）、923 mm（产品 flyer）、855 mm（同页对比表）三个口径，官方未统一；本页写 910–923 mm。flyer：<a href="https://www.agile-robots.com/media/files/products/diana-7/FINAL_04_AGS_Diana7_Productflyer_sp_SCREEN__2_.pdf">agile-robots.com PDF</a>。</li>
   <li>Diana 7 法兰是否有 φ31.5 凸台、Wuji 转接板中央窗能否避开；腕部限值；2.3 转接板几何；实际发货版本。</li>
   <li>Diana 官方 URDF/MJCF 不存在；两份第三方 URDF 均无许可，进入 PICO-robot 前要先解决。</li>
   <li>本地 GR3Mini 腕能否长期承载约 1 kg 的手；mjlab 在 4096 环境 ×（44 手 + 88 被动手）下的吞吐。</li>
@@ -1167,6 +1167,7 @@
   <li>ATEPP — <a href="https://github.com/tangjjbetsy/ATEPP">github.com/tangjjbetsy/ATEPP</a></li>
   <li>GiantMIDI-Piano — <a href="https://github.com/bytedance/GiantMIDI-Piano">github.com/bytedance/GiantMIDI-Piano</a></li>
   <li>PIG — <a href="https://beam.kisarazu.ac.jp/saito/research/PianoFingeringDataset/">beam.kisarazu.ac.jp/…/PianoFingeringDataset</a></li>
+  <li>PianoFingering-1.5K（IROS 2026，程序页） — <a href="https://2026.ieee-iros.org/program/paper-index/">2026.ieee-iros.org/program/paper-index</a></li>
   <li>PianoMotion10M — <a href="https://github.com/agnJason/PianoMotion10M">github.com/agnJason/PianoMotion10M</a></li>
   <li>FürElise — <a href="https://huggingface.co/datasets/rcwang/for_elise">huggingface.co/datasets/rcwang/for_elise</a></li>
   <li>RP1M 项目页 — <a href="https://rp1m.github.io/">rp1m.github.io</a></li>
@@ -1190,7 +1191,7 @@
   <li>第三方 Diana URDF：<a href="https://github.com/Yeeman-Z/Diana7-ROS2">Yeeman-Z/Diana7-ROS2</a>；<a href="https://github.com/chocolatecherry-hub/diana7-drake">chocolatecherry-hub/diana7-drake</a></li>
   <li>Diana 无官方模型记录 — <a href="https://github.com/personalrobotics/ssik/issues/292">ssik issue #292</a></li>
   <li>Diana 价格线索 — <a href="https://www.taobao.com/list/item/UnVkaW91c3JhMU51d2dLZTlqcUdwdz09.htm">淘宝单源 listing</a></li>
-  <li>Wuji 价格线索 — <a href="https://www.roboticscenter.ai/store/product/wuji-hand-2">roboticscenter.ai</a></li>
+  <li>Wuji 价格线索 — <a href="https://www.roboticscenter.ai/store/product/wuji-hand-2">roboticscenter.ai</a>；<a href="https://www.usrobotstore.com/products/wuji-hand-2-20-dof-dexterous-robotic-hand-for-humanoid-robots">usrobotstore.com（$19,500 单只）</a></li>
   <li>HumansX 产品页（图 2/3） — <a href="https://humansx.co.jp/en/products/wuji-hand2/">humansx.co.jp/en/products/wuji-hand2</a></li>
   <li>xArm 6 — <a href="https://www.ufactory.us/product/ufactory-xarm-6">ufactory.us/product/ufactory-xarm-6</a></li>
   <li>Franka Research 3 — <a href="https://franka.de/franka-research-3">franka.de/franka-research-3</a></li>
