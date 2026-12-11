@@ -22,11 +22,13 @@
 
 <aside class="rail" id="rail">
   <div class="rail-summary">
-    <span class="mark" aria-hidden="true"><svg viewBox="0 0 32 32"><circle cx="16" cy="16" r="14" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M11 21V13h2v8zM15.5 21V11h2v10zM20 21V15h2v6z" fill="currentColor"/></svg></span>
-    <span class="rail-summary-text"><b>PICO4ROBOT</b><span>RESEARCH DOSSIER</span></span>
-    <a class="rail-summary-hint mono" href="#rail-sheet">目录</a>
+    <a class="rail-summary-link" href="#rail-sheet">
+      <span class="mark" aria-hidden="true"><svg viewBox="0 0 32 32"><circle cx="16" cy="16" r="14" fill="none" stroke="currentColor" stroke-width="1.4"/><path d="M11 21V13h2v8zM15.5 21V11h2v10zM20 21V15h2v6z" fill="currentColor"/></svg></span>
+      <span class="rail-summary-text"><b>PICO4ROBOT</b><span>RESEARCH DOSSIER</span></span>
+      <span class="rail-summary-hint mono">目录</span>
+      <svg class="summary-chev" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 6l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>
+    </a>
     <a class="rail-close mono" href="#rail">收起</a>
-    <svg class="summary-chev" viewBox="0 0 16 16" aria-hidden="true"><path d="M4 6l4 4 4-4" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>
   </div>
   <div class="rail-inner" id="rail-sheet">
     <div class="brand">
@@ -51,7 +53,7 @@
         <li><a href="#data"><span class="nav-ico mono">06</span><span>数据与许可</span><span class="nav-count mono">16</span></a></li>
         <li><a href="#metrics"><span class="nav-ico mono">07</span><span>指标</span><span class="nav-count mono">5</span></a></li>
         <li><a href="#hardware"><span class="nav-ico mono">08</span><span>硬件现实</span><span class="nav-count mono">23</span></a></li>
-        <li><a href="#diana-wuji"><span class="nav-ico mono">09</span><span>Diana 7 + Wuji</span><span class="nav-count mono">25</span></a></li>
+        <li><a href="#diana-wuji"><span class="nav-ico mono">09</span><span>Diana 7 + Wuji 组合</span><span class="nav-count mono">25</span></a></li>
         <li><a href="#pico"><span class="nav-ico mono">10</span><span>PICO 最小路线</span><span class="nav-count mono">10</span></a></li>
         <li><a href="#unverified"><span class="nav-ico mono">12</span><span>未核实清单</span><span class="nav-count mono">14</span></a></li>
         <li><a href="#refs"><span class="nav-ico mono">13</span><span>参考文献</span><span class="nav-count mono">80</span></a></li>
@@ -76,7 +78,7 @@
   <main id="main">
 
     <header class="hero">
-      <p class="hero-kicker mono">PICO4ROBOT · RESEARCH DOSSIER · 2026.12.11</p>
+      <p class="hero-kicker mono">PICO4robot · RESEARCH DOSSIER · 2026.12.11</p>
       <h1><span>机器人弹钢琴：</span><span class="accent">现状、可复现代码、数据许可与硬件现实</span></h1>
       <p class="standfirst">这不是一份宣传稿。它记录一个仍然很早的领域：可复现的只有仿真，真机双臂只有一篇论文，通用指标会奖励“按住不放”，踏板在真机上几乎没人踩，而多数灵巧手的指尖比琴键还宽。最后给出我们对 Diana 7 + Wuji Hand 2 这套组合的判断，以及所有还没核实的点。</p>
       <div class="cta-row">
@@ -86,6 +88,8 @@
       <div class="hero-meta">
         <span><b>范围</b>：论文、开源代码、数据集、硬件、许可</span>
         <span><b>方法</b>：逐条读源页面并标注复现状态</span>
+        <span><b>性质</b>：只读汇总 · 未运行任何代码</span>
+        <span><b>语言</b>：中文正文 / 英文专名</span>
         <span><b>证据</b>：<a href="#method">等级与标记见第 1 节</a></span>
         <span><b>结论</b>：<a href="#verdict">第 11 节</a></span>
         <span><b>硬件判断</b>：<a href="#diana-wuji">第 9 节</a></span>
@@ -540,7 +544,7 @@
 <h2><span class="num">05 / 可复现代码地图</span>哪些仓库今天真的能跑</h2>
 
 <p>
-  下面这张表是 M2 报告的核心，只保留与训练或演奏控制器有关的仓库。
+  下面这组卡片替代原来那张表，是 M2 报告的核心，只保留与训练或演奏控制器有关的仓库。
   ★ 与最后推送日期读于 2026-12-11。许可列写“无”表示没有许可文件，
   按默认版权处理，商用前必须联系作者。
 </p>
@@ -549,7 +553,7 @@
   <div class="repo-grid">
     <article class="repo-card">
       <div class="repo-tags"><span class="tag tag-code">代码</span><span class="tag tag-arch">已归档</span></div>
-      <h4><code>google-research/robopianist</code></h4>
+      <h3 class="repo-title"><code>google-research/robopianist</code></h3>
       <dl class="repo-meta">
         <div><dt>★</dt><dd class="mono">737</dd></div>
         <div><dt>最后推送</dt><dd class="mono">2024-11-02</dd></div>
@@ -562,7 +566,7 @@
     </article>
     <article class="repo-card">
       <div class="repo-tags"><span class="tag tag-code">代码</span></div>
-      <h4><code>kevinzakka/robopianist-rl</code></h4>
+      <h3 class="repo-title"><code>kevinzakka/robopianist-rl</code></h3>
       <dl class="repo-meta">
         <div><dt>★</dt><dd class="mono">62</dd></div>
         <div><dt>最后推送</dt><dd class="mono">2023-09-21</dd></div>
@@ -575,7 +579,7 @@
     </article>
     <article class="repo-card">
       <div class="repo-tags"><span class="tag tag-code">代码</span></div>
-      <h4><code>sNiper-Qian/pianomime</code></h4>
+      <h3 class="repo-title"><code>sNiper-Qian/pianomime</code></h3>
       <dl class="repo-meta">
         <div><dt>★</dt><dd class="mono">80</dd></div>
         <div><dt>最后推送</dt><dd class="mono">2025-04-04</dd></div>
@@ -588,7 +592,7 @@
     </article>
     <article class="repo-card">
       <div class="repo-tags"><span class="tag tag-code">代码</span></div>
-      <h4><code>amberxie88/handelbot</code></h4>
+      <h3 class="repo-title"><code>amberxie88/handelbot</code></h3>
       <dl class="repo-meta">
         <div><dt>★</dt><dd class="mono">35</dd></div>
         <div><dt>最后推送</dt><dd class="mono">2026-03-13</dd></div>
@@ -601,7 +605,7 @@
     </article>
     <article class="repo-card">
       <div class="repo-tags"><span class="tag tag-code">代码</span></div>
-      <h4><code>SAIL-Research-Lab/omnipiano</code></h4>
+      <h3 class="repo-title"><code>SAIL-Research-Lab/omnipiano</code></h3>
       <dl class="repo-meta">
         <div><dt>★</dt><dd class="mono">18</dd></div>
         <div><dt>最后推送</dt><dd class="mono">2026-12-02</dd></div>
@@ -614,7 +618,7 @@
     </article>
     <article class="repo-card">
       <div class="repo-tags"><span class="tag tag-code">代码</span></div>
-      <h4><code>lasr-lab/learning-to-play-piano</code></h4>
+      <h3 class="repo-title"><code>lasr-lab/learning-to-play-piano</code></h3>
       <dl class="repo-meta">
         <div><dt>★</dt><dd class="mono">29</dd></div>
         <div><dt>最后推送</dt><dd class="mono">2026-04-01</dd></div>
@@ -627,7 +631,7 @@
     </article>
     <article class="repo-card">
       <div class="repo-tags"><span class="tag tag-code">代码</span></div>
-      <h4><code>changchuanyong/rbpianist_cl</code></h4>
+      <h3 class="repo-title"><code>changchuanyong/rbpianist_cl</code></h3>
       <dl class="repo-meta">
         <div><dt>★</dt><dd class="mono">0</dd></div>
         <div><dt>最后推送</dt><dd class="mono">2026-11-12</dd></div>
@@ -640,7 +644,7 @@
     </article>
     <article class="repo-card">
       <div class="repo-tags"><span class="tag tag-code">代码</span></div>
-      <h4><code>simonkruelle/Wuji-Quartet</code></h4>
+      <h3 class="repo-title"><code>simonkruelle/Wuji-Quartet</code></h3>
       <dl class="repo-meta">
         <div><dt>★</dt><dd class="mono">3</dd></div>
         <div><dt>最后推送</dt><dd class="mono">2026-12-06</dd></div>
@@ -653,7 +657,7 @@
     </article>
     <article class="repo-card">
       <div class="repo-tags"><span class="tag tag-code">代码</span></div>
-      <h4><code>ctxnn/rei-piano</code></h4>
+      <h3 class="repo-title"><code>ctxnn/rei-piano</code></h3>
       <dl class="repo-meta">
         <div><dt>★</dt><dd class="mono">0</dd></div>
         <div><dt>最后推送</dt><dd class="mono">2026-11-18</dd></div>
@@ -666,7 +670,7 @@
     </article>
     <article class="repo-card">
       <div class="repo-tags"><span class="tag tag-code">代码</span></div>
-      <h4><code>well-balanced/cantabile</code></h4>
+      <h3 class="repo-title"><code>well-balanced/cantabile</code></h3>
       <dl class="repo-meta">
         <div><dt>★</dt><dd class="mono">0</dd></div>
         <div><dt>最后推送</dt><dd class="mono">2026-08-31</dd></div>
@@ -679,7 +683,7 @@
     </article>
     <article class="repo-card">
       <div class="repo-tags"><span class="tag tag-code">代码</span></div>
-      <h4><code>APRProject/APRPianist</code></h4>
+      <h3 class="repo-title"><code>APRProject/APRPianist</code></h3>
       <dl class="repo-meta">
         <div><dt>★</dt><dd class="mono">8</dd></div>
         <div><dt>最后推送</dt><dd class="mono">2026-03-07</dd></div>
@@ -692,7 +696,7 @@
     </article>
     <article class="repo-card">
       <div class="repo-tags"><span class="tag tag-code">代码</span><span class="tag tag-paper">无政策</span></div>
-      <h4><code>bot-hoven/bothoven-sim</code></h4>
+      <h3 class="repo-title"><code>bot-hoven/bothoven-sim</code></h3>
       <dl class="repo-meta">
         <div><dt>★</dt><dd class="mono">0</dd></div>
         <div><dt>最后推送</dt><dd class="mono">2025-06-02</dd></div>
@@ -705,7 +709,7 @@
     </article>
     <article class="repo-card">
       <div class="repo-tags"><span class="tag tag-code">代码</span><span class="tag tag-paper">仅推理</span></div>
-      <h4><code>datawhalechina/every-embodied</code></h4>
+      <h3 class="repo-title"><code>datawhalechina/every-embodied</code></h3>
       <dl class="repo-meta">
         <div><dt>★</dt><dd class="mono">4.7k</dd></div>
         <div><dt>最后推送</dt><dd class="mono">2026-12-11</dd></div>
@@ -718,7 +722,7 @@
     </article>
     <article class="repo-card">
       <div class="repo-tags"><span class="tag tag-stub">代码桩</span></div>
-      <h4><code>taco-group/PANDORA</code></h4>
+      <h3 class="repo-title"><code>taco-group/PANDORA</code></h3>
       <dl class="repo-meta">
         <div><dt>★</dt><dd class="mono">9</dd></div>
         <div><dt>最后推送</dt><dd class="mono">2025-03-27</dd></div>
@@ -731,7 +735,7 @@
     </article>
     <article class="repo-card">
       <div class="repo-tags"><span class="tag tag-stub">单补丁</span></div>
-      <h4><code>zhaoyi11/robopianist-rp1m</code> 分支 <code>rp1m</code></h4>
+      <h3 class="repo-title"><code>zhaoyi11/robopianist-rp1m</code> 分支 <code>rp1m</code></h3>
       <dl class="repo-meta">
         <div><dt>★</dt><dd class="mono">1</dd></div>
         <div><dt>最后推送</dt><dd class="mono">2025-10-01</dd></div>
@@ -744,7 +748,7 @@
     </article>
     <article class="repo-card">
       <div class="repo-tags"><span class="tag tag-code">代码</span><span class="tag tag-arch">部分</span></div>
-      <h4><code>ac-93/tactile_gym</code></h4>
+      <h3 class="repo-title"><code>ac-93/tactile_gym</code></h3>
       <dl class="repo-meta">
         <div><dt>★</dt><dd class="mono">188</dd></div>
         <div><dt>最后推送</dt><dd class="mono">2023-01-25</dd></div>
@@ -757,7 +761,7 @@
     </article>
     <article class="repo-card">
       <div class="repo-tags"><span class="tag tag-code">代码</span><span class="tag tag-arch">部分</span></div>
-      <h4><code>meetsitaram/g1-piano-play</code></h4>
+      <h3 class="repo-title"><code>meetsitaram/g1-piano-play</code></h3>
       <dl class="repo-meta">
         <div><dt>★</dt><dd class="mono">0</dd></div>
         <div><dt>最后推送</dt><dd class="mono">2025-12-30</dd></div>

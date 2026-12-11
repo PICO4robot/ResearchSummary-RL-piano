@@ -448,8 +448,8 @@ a:hover {
 
 .hero {
   display: grid;
-  grid-template-columns: minmax(0, 1.42fr) minmax(260px, 0.78fr);
-  column-gap: 56px;
+  grid-template-columns: minmax(0, 1fr) 300px;
+  column-gap: 40px;
   align-items: start;
   padding: 52px 0 42px;
 }
@@ -467,7 +467,7 @@ h1 {
   grid-column: 1;
   margin: 12px 0 18px;
   font-family: var(--sans);
-  font-size: clamp(2.1rem, 3.5vw, 3.2rem);
+  font-size: clamp(2.05rem, 2.6vw, 2.5rem);
   font-weight: 800;
   line-height: 1.12;
   letter-spacing: -0.03em;
@@ -1206,13 +1206,14 @@ details[open] > summary .chev {
   margin-bottom: 9px;
 }
 
-.repo-card h4 {
+.repo-title {
   margin: 0 0 12px;
   font-size: 0.8rem;
+  font-weight: 700;
   line-height: 1.5;
 }
 
-.repo-card h4 code {
+.repo-title code {
   background: none;
   padding: 0;
   font-size: 0.8rem;
@@ -1351,11 +1352,7 @@ details[open] > summary .chev {
   }
 }
 
-@media (max-width: 1100px) {
-  .wrap {
-    padding-inline: 32px;
-  }
-
+@media (max-width: 1339px) {
   .hero {
     grid-template-columns: minmax(0, 1fr);
     padding-top: 42px;
@@ -1366,6 +1363,12 @@ details[open] > summary .chev {
     grid-row: auto;
     max-width: 480px;
     margin-top: 26px;
+  }
+}
+
+@media (max-width: 1100px) {
+  .wrap {
+    padding-inline: 32px;
   }
 
   .intro-band {
@@ -1396,21 +1399,28 @@ details[open] > summary .chev {
 
 @media (max-width: 900px) {
   .rail {
-    position: static;
+    position: sticky;
+    top: 0;
+    z-index: 30;
     border-bottom: 1px solid var(--rail-rule);
   }
 
   .rail-summary {
-    position: sticky;
-    top: 0;
-    z-index: 30;
     display: flex;
     align-items: center;
     gap: 10px;
     background: var(--rail);
     padding: 11px 16px;
-    cursor: pointer;
-    list-style: none;
+  }
+
+  .rail-summary-link {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex: 1;
+    min-width: 0;
+    color: inherit;
+    text-decoration: none;
   }
 
   .rail-summary .mark {
