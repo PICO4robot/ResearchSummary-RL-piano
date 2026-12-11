@@ -1,0 +1,1245 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>机器人弹钢琴：现状、可复现代码、数据许可与硬件现实</title>
+<meta name="description" content="一份关于机器人弹钢琴的诚实现状报告：论文断代、可复现代码、数据许可、指标缺陷、硬件价格，以及 Diana 7 + Wuji Hand 2 组合的可行性判断。">
+<meta name="author" content="PICO4robot">
+<meta property="og:type" content="article">
+<meta property="og:title" content="机器人弹钢琴：现状、可复现代码、数据许可与硬件现实">
+<meta property="og:description" content="诚实的状态报告：真机双臂只有一篇，指标会骗人，踏板没人踩，指尖比琴键宽。">
+<meta property="og:image" content="assets/diana7-two-arms.jpg">
+<link rel="canonical" href="https://pico4robot.github.io/ResearchSummary-RL-piano/">
+<meta name="theme-color" content="#fbfaf7" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#151413" media="(prefers-color-scheme: dark)">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<a class="skip" href="#main">跳到正文</a>
+
+<header class="masthead">
+  <div class="wrap">
+    <div class="kicker">
+      <strong>PICO4robot · 调研报告</strong>
+      <span>2026-12-11</span>
+      <span>只读汇总 · 未运行任何代码</span>
+      <span>中文正文 / 英文专名</span>
+    </div>
+    <h1>机器人弹钢琴：现状、可复现代码、数据许可与硬件现实</h1>
+    <p class="standfirst">
+      这不是一份宣传稿。它记录一个仍然很早的领域：可复现的只有仿真，真机双臂只有一篇论文，
+      通用指标会奖励“按住不放”，踏板在真机上几乎没人踩，而多数灵巧手的指尖比琴键还宽。
+      最后给出我们对 Diana 7 + Wuji Hand 2 这套组合的判断，以及所有还没核实的点。
+    </p>
+    <div class="meta">
+      <span><b>范围</b>：论文、开源代码、数据集、硬件、许可</span>
+      <span><b>方法</b>：逐条读源页面并标注复现状态</span>
+      <span><b>证据</b>：<a href="#method">等级与标记见第 1 节</a></span>
+      <span><b>结论</b>：<a href="#verdict">第 11 节</a></span>
+      <span><b>硬件判断</b>：<a href="#diana-wuji">第 9 节</a></span>
+    </div>
+  </div>
+</header>
+
+<div class="wrap">
+<div class="layout">
+
+<aside>
+<details class="toc" open>
+  <summary>目录</summary>
+  <ol>
+    <li><a href="#tldr">一页结论</a></li>
+    <li><a href="#method">方法与证据等级</a></li>
+    <li><a href="#eras">两条断代：从 WABOT-2 到 sim2real</a></li>
+    <li><a href="#methods">方法地图</a></li>
+    <li><a href="#repos">可复现代码地图</a></li>
+    <li><a href="#data">数据与许可</a></li>
+    <li><a href="#metrics">为什么指标好看</a></li>
+    <li><a href="#hardware">硬件现实与价格</a></li>
+    <li><a href="#diana-wuji">硬件组合：Diana 7 + Wuji Hand 2</a></li>
+    <li><a href="#pico">如果 PICO 要做：最小路线</a></li>
+    <li><a href="#verdict">结论</a></li>
+    <li><a href="#unverified">未核实清单</a></li>
+    <li><a href="#refs">参考文献与来源</a></li>
+  </ol>
+</details>
+</aside>
+
+<main id="main">
+
+<p class="lead">
+  2026 年 12 月，机器人弹钢琴的公开文献可以清楚地分成两段：1980–2010 年代
+  用专用机构硬编码演奏历史曲目，2021 年以后用仿真强化学习训练 Shadow、Allegro
+  一类灵巧手。两段之间几乎没有连续性。真正把“双臂 + 灵巧手 + 会学习的策略”同时放到
+  真机上的公开工作，只有 HandelBot 一篇。
+</p>
+
+<div class="box box-warn">
+  <span class="box-title">先读这一段</span>
+  <p>
+    本页的每个条目都带复现状态标记。只有标 <span class="tag tag-code">代码已发布</span>
+    且许可允许的仓库才谈得上复现；标 <span class="tag tag-paper">仅论文</span>
+    的条目，最多能按论文参数重写。所有数字都是源页面的数字，我们没有跑过任何仓库。
+    凡标 <span class="tag tag-pending">待核实</span> 的，是本次未能从一手来源确认的条目。
+  </p>
+</div>
+
+<section id="tldr">
+<h2><span class="num">01 / TL;DR</span>一页结论</h2>
+
+<div class="statgrid">
+  <div class="stat"><b>27</b><span>本报告收录的学术/实验室条目</span></div>
+  <div class="stat"><b>1</b><span>公开的真机双臂 + 灵巧手工作（HandelBot）</span></div>
+  <div class="stat"><b>0</b><span>公开的真机钢琴演示数据集</span></div>
+  <div class="stat"><b>0</b><span>真机上驱动踏板的系统</span></div>
+  <div class="stat"><b>15.8×16.3 mm</b><span>Wuji 指尖垫 vs 23.5 mm 白键间距</span></div>
+  <div class="stat"><b>102.7 mm</b><span>Wuji 食指—小指跨度 vs 164–165 mm 八度</span></div>
+  <div class="stat"><b>0.79</b><span>RoboPianist 单曲专家 F1；通才未见曲 0.55</span></div>
+</div>
+
+<ul>
+  <li>
+    <strong>技术路线已经收敛，但只收敛在仿真里。</strong>
+    2021 年后的论文基本都用 MIDI 目标 + 按键奖励 + 域随机化在 MuJoCo 里训练，
+    硬件是 Shadow Hand 或 Allegro。真机双臂只有 HandelBot 一篇
+    <span class="tag tag-code">代码已发布</span>，5 首曲、每手 3 指、30 分钟真机数据。
+  </li>
+  <li>
+    <strong>唯一可维护的双臂仿真基准是 RoboPianist，但它已归档，训练语料 PIG 不可再分发。</strong>
+    RoboPianist 是 Apache-2.0 代码，150 首曲，2×Shadow Hand；文档明确写 PIG
+    “不能随仓库再分发”<span class="tag tag-arch">已归档</span>。
+  </li>
+  <li>
+    <strong>没有任何公开的真机钢琴遥操作/演示数据集。</strong>
+    RP1M 是仿真的（CC-BY-4.0）；FürElise、PianoMotion10M 是人的手，从视频重建。
+    HandelBot 的 30 分钟真机数据没有作为数据集发布。
+  </li>
+  <li>
+    <strong>主指标帧级按键 F1 会系统性地抬高分数。</strong>
+    它按时间步加权：一个按住的全音符贡献几百个正确步，一个十六分音符只贡献几步；
+    力度被显式忽略；踏板只是一个二值标量；每篇论文自选 5 首曲，数字不可横比。
+  </li>
+  <li>
+    <strong>踏板是明确的空白。</strong>
+    仿真里 sustain 是动作最后一维、由钢琴模型直接施加；真机上
+    Zeulner、HandelBot、GAP、MDPI 两阶段都没有描述踏板执行器。
+  </li>
+  <li>
+    <strong>指尖几何是硬伤。</strong>
+    Allegro 原装指尖比 23.5 mm 的白键宽，LASR 团队必须 3D 打印薄指尖才能一次只按一个键；
+    HandelBot 作者写自己的手“远大于普通人的手”。Wuji 的指尖垫 15.8×16.3 mm
+    虽然窄于一个键，但食指到小指的跨度只有 102.7 mm，够不到 164–165 mm 的八度——
+    每手只能覆盖约 5 个键，和弦与八度都受限。
+  </li>
+  <li>
+    <strong>许可像刀锋。</strong>
+    大家都在用的语料（MAESTRO、ASAP、PIG、PianoMotion10M、FürElise、Aria-MIDI）
+    几乎全是非商用；钢琴专用资产里只有 ATEPP、GiantMIDI-Piano、RP1M、PDMX
+    的许可可以商用。PIG 只允许“非营利学术使用”，且没有公开的商用授权路径。
+  </li>
+  <li>
+    <strong>Diana 7 + Wuji Hand 2 螺栓能对上，钢琴上没人做过。</strong>
+    两侧都是 ISO 9409-1-50-4-M6，Wuji 随箱的转接板是 50 PCD 上的 4×6.2 mm 长圆孔 M6 板，
+    能栓、但没有定位凸台或销孔（不是完整 ISO 配合）。手 830 g 对 7 kg 负载只占 12%。
+    没有公开的复合模型、没有 2.3 的模型（只有 2.2）、没有钢琴指尖几何、没有掌面标定。
+    判断：可做一台可信的 5 键演示机；整曲需要臂的腕部运动和力标定。
+    <a href="#verdict">判断见第 9 节</a>。
+  </li>
+</ul>
+</section>
+
+<section id="method">
+<h2><span class="num">02 / 方法与证据等级</span>这份报告是怎么来的</h2>
+
+<p>
+  材料来自同一轮调研的三份汇总（论文、数据、本地栈），两篇当时没有落盘的报告
+  （开源代码 M2、训练范式 M3）从 agent 的 wire log 原文复原，另加 inbox 里的交叉核对。
+  所有 URL 在 2026-12-11 当天读取；论文条目按标题、venue、摘要逐条核对。
+  没有克隆、安装或运行任何仓库；“已核实”只表示与源页面一致。
+</p>
+
+<p>
+  硬件组合一节（Diana 7 + Wuji Hand 2）由 M6 在 2026-12-11 完成复核：
+  官方手册、图纸与厂商文档能确认的写事实，确认不了的写 <span class="tag tag-pending">待核实</span>。
+</p>
+
+<div class="table-wrap">
+<table>
+  <caption>表 1 · 复现状态标记（沿用源报告，未改语义）</caption>
+  <thead><tr><th>标记</th><th>含义</th></tr></thead>
+  <tbody>
+    <tr><td><span class="tag tag-code">代码已发布</span></td><td>公开仓库存在，能读到代码；是否跑得起来另说</td></tr>
+    <tr><td><span class="tag tag-stub">代码桩</span></td><td>仓库存在，但没有源码或只有单个补丁</td></tr>
+    <tr><td><span class="tag tag-paper">仅论文</span></td><td>没有公开代码，只能按论文重写</td></tr>
+    <tr><td><span class="tag tag-comm">商业</span></td><td>商业产品，规格与价格公开，实现不公开</td></tr>
+    <tr><td><span class="tag tag-arch">已归档</span></td><td>仓库已归档或长期无维护</td></tr>
+    <tr><td><span class="tag tag-pending">待核实</span></td><td>本次未能从一手来源确认</td></tr>
+  </tbody>
+</table>
+</div>
+
+<div class="table-wrap">
+<table>
+  <caption>表 2 · 置信度（本报告自定，只用于硬件与组合判断）</caption>
+  <thead><tr><th>等级</th><th>标准</th></tr></thead>
+  <tbody>
+    <tr><td><span class="tag tag-a">A</span></td><td>官方手册、官方文档或同行评议论文的原句</td></tr>
+    <tr><td><span class="tag tag-b">B</span></td><td>官方产品页、经销商页、权威数据库；未经二次测量</td></tr>
+    <tr><td><span class="tag tag-c">C</span></td><td>第三方转述、渲染图推断、作者自述；只作线索</td></tr>
+  </tbody>
+</table>
+</div>
+
+<p class="small">
+  价格是 2026 年 12 月的公开列表价/经销报价，不含运费、税与集成；
+  单源报价会变，只用于量级判断。许可的“可商用”是许可文本的直读，不是法律意见。
+</p>
+</section>
+
+<section id="eras">
+<h2><span class="num">03 / 领域地形</span>两条断代，中间没有桥</h2>
+
+<p>
+  1980 年代到 2010 年代的工作是“专用机构 + 预编程轨迹”。1984 年的 WABOT-2 有 50 个自由度、
+  两条 21-DoF 的臂手、脚下踏板和读谱相机，在筑波世博会上伴奏；TeoTronico 用 53 根电磁“手指”
+  压在真钢琴上，靠 MIDI 回放，2007 与 2012 两代都只做演出和租赁；
+  AGH 科技大学的 Stanley 用三菱 RV-2F-D 工业臂弹伴奏，2018 年只有 demo。
+  这些系统没有学习，也不需要学习。
+</p>
+
+<p>
+  2021 年之后的重心整个移到仿真。RoboPianist（CoRL 2023）把 88 键钢琴和两副 Shadow Hand
+  放进 MuJoCo，用 MIDI 当目标、按键状态当奖励，第一次让“弹钢琴”变成一个可并行采样的 RL 任务。
+  之后 RP1M 用最优传输自动生成指法、跑出 100 万条轨迹（43,869 GPU 小时），
+  OmniPiano 把手的数量扩展到 1–5 只，PianoMime 从 YouTube 视频提取指尖轨迹，
+  PANDORA、Bio-CDP、CANTABILE 换成扩散或力度条件策略。
+  这一整条线全部是仿真，全部是 Shadow/Allegro 级的手。
+</p>
+
+<p>
+  真机是另一条窄得多的线。HandelBot 把两只 Tesollo DG-5F 装在 Franka Panda 和 FR3 上，
+  手臂走脚本化的末端轨迹，只学每只手三根手指的残差，30 分钟真机数据把 Twinkle 的 F1
+  从直接 sim2real 抬到 81；代价是每手只用 3 指、左右手隔开几个八度防碰撞、5 首固定曲。
+  浙江大学的两阶段课程（UR5 + Beyond Hand）和 GAP（7 分钟真机适配）都只有右手，
+  而且都是开环回放。Expressive Robotic Pianist 同样只有右手。
+</p>
+
+<div class="box">
+  <span class="box-title">一个容易忽略的事实</span>
+  <p>
+    所有“双臂”真机系统里，跨手协同都没有被真正学习：HandelBot 是每只手一个独立的 TD3
+    智能体，音区靠脚本按八度切开；Humanoid Pianist 用 3 个固定姿态避开自碰撞，
+    代价是跨度只剩 4 个音。真正显式处理跨手信用分配的只有 OmniPiano 的多智能体轨道，
+    而且还在仿真里。
+  </p>
+</div>
+</section>
+
+<section id="methods">
+<h2><span class="num">04 / 方法地图</span>八类做法与它们的参数</h2>
+
+<p>
+  这一节按方法族整理，不按论文。每族给出代表实现、状态、数据量和已知失败模式。
+  参数取自论文正文或代码常量，用来判断工程量，不代表质量。
+</p>
+
+<div class="table-wrap">
+<table>
+  <caption>表 3 · 方法族、代表实现与关键参数</caption>
+  <thead>
+    <tr><th>方法族</th><th>代表实现与状态</th><th>数据量 / 算力</th><th>关键参数</th><th>已知失败模式</th></tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>从零 RL（单曲专家）</td>
+      <td>RoboPianist <span class="tag tag-code">代码</span>；RP1M <span class="tag tag-code">代码+数据</span>；
+        LASR <span class="tag tag-code">代码</span>；HandelBot <span class="tag tag-code">代码</span>；
+        MDPI 两阶段 / GAP <span class="tag tag-paper">仅论文</span></td>
+      <td>5–8M 环境步/曲；RP1M 共 43,869 GPU 小时；真机适配 7–30 分钟</td>
+      <td>DroQ / SAC / TD3；动作 21–47 维；策略 10–20 Hz</td>
+      <td>无指法先验时 F1 直接为 0；多任务退化；闭环复合误差；过冲卡键</td>
+    </tr>
+    <tr>
+      <td>课程学习</td>
+      <td>RoboPianist 150 曲难度阶梯；Xu 单音→和弦；MDPI 两阶段；OmniPiano 受限分区</td>
+      <td>Xu 2×10⁵ 迭代；MDPI 2×20k 向量步</td>
+      <td>任务难度、正则权重、键盘分区、重采样</td>
+      <td>长曲 horizon 失败；强正则早压探索；多手不一定更好</td>
+    </tr>
+    <tr>
+      <td>示范增强 RL</td>
+      <td>PianoMime <span class="tag tag-code">代码</span>；PANDORA <span class="tag tag-stub">代码桩</span>；
+        GAP / Zeulner <span class="tag tag-paper">仅论文</span></td>
+      <td>PianoMime 431 段 / 25.8 万对；HandelBot 30 分钟；GAP 7 分钟</td>
+      <td>残差动作；10–20 Hz；风格权重</td>
+      <td>视频深度误差；手型不匹配；推理慢；OOD 退化</td>
+    </tr>
+    <tr>
+      <td>行为克隆 / 蒸馏</td>
+      <td>RoboPianist 多任务 BC；RP1M 的 BC/BeT/DP 基线；PianoMime 蒸馏</td>
+      <td>1M 轨迹；258K 对</td>
+      <td>MLP / Transformer / U-Net / 流匹配</td>
+      <td>少数据过拟合；专家分布窄；需要 DAgger 补状态多样性</td>
+    </tr>
+    <tr>
+      <td>扩散 / 流策略</td>
+      <td>Bio-CDP、PianoMime 两阶段、PANDORA、OmniPianist 流匹配 <span class="tag tag-paper">论文或代码桩</span></td>
+      <td>同上</td>
+      <td>DDPM/DDIM 100 步；VAE；流匹配</td>
+      <td>接触不准（浮空、错键）；推理慢；纯扩散 F1 可低到 0.12</td>
+    </tr>
+    <tr>
+      <td>MPC / 轨迹优化</td>
+      <td>RoboPianist MPC 基线；HIT 分层 DP+MPC；Shi 双臂指法 DP <span class="tag tag-paper">仅论文</span></td>
+      <td>—</td>
+      <td>采样 MPC；动态规划；IK；PSO</td>
+      <td>算力瓶颈（MPC F1 0.43 对 RL 0.79）；需要精确模型</td>
+    </tr>
+    <tr>
+      <td>音频 / 感知驱动</td>
+      <td>Musician Hand（4 指腱驱手）；PANDORA 音频奖励 <span class="tag tag-paper">仅论文</span></td>
+      <td>2 分钟“运动咿呀”</td>
+      <td>频谱→动作；无闭环</td>
+      <td>只能复现 4 个音的旋律</td>
+    </tr>
+    <tr>
+      <td>脚本 / 回放</td>
+      <td>WABOT-2；TeoTronico；Wuji-Quartet（采样轨迹优化，无学习）</td>
+      <td>—</td>
+      <td>预编程 MIDI；协同姿态；每半秒一次搜索</td>
+      <td>没有学习；姿态/指法受限；Wuji-Quartet 每只手 8–17 分钟搜索</td>
+    </tr>
+  </tbody>
+</table>
+</div>
+
+<h3>4.1 真正起作用的技巧是指法，不是网络结构</h3>
+
+<p>
+  RoboPianist 的消融写得很直白：去掉指法奖励，F1 直接变成 0。原因不是探索难，
+  是 44 个手指目标里哪根手指按哪个键没有唯一解，网络会收敛到物理上错误、但奖励上
+  说得通的分配。于是所有后续工作都在解决“谁弹哪个键”：PIG 人工标注、
+  视频里 MediaPipe 的指尖、最优传输（OT）、受限键盘分区、按八度脚本切分。
+</p>
+
+<p>
+  RP1M 的 OT 指法把每一步的“手指→键”建成最小移动代价的一对一分配，用
+  Jonker-Volgenant 求解，只占 3% 计算量；在 French Suite 上和人工指法打平
+  （0.95 对 0.96 F1）。这是整个领域最重要的工程发现，也是唯一不依赖人工标注的
+  可扩展方案。代价是 OT 只优化几何距离，不优化音乐性，也不保证可达性。
+</p>
+
+<h3>4.2 奖励与参数的量级</h3>
+
+<p>
+  RoboPianist 的奖励由按键深度平滑项、恒定假阳性惩罚（0.5）、指法近键奖励、
+  能量惩罚（5×10⁻³）和前臂碰撞项（0.5）组成。动作是 45 维关节目标（44 个手关节 +
+  1 个共享延音），20 Hz 策略、500 Hz PD、5 ms 物理步长。RP1M 把动作压到 39 维、
+  观测 1144 维（含 10 步未来键/踏板）、每步跑 OT 指法，8M 步一曲、500 条轨迹一曲。
+</p>
+
+<p>
+  真机参数是另一套：LASR 13 维（12 关节 + 1 前臂），DroQ，每曲约 3 小时 20 分 / 3×10⁶ 步；
+  HandelBot 每个智能体只输出每手 9 维残差，策略 10 Hz、线性插值到 80 Hz、手臂 100 Hz，
+  引导噪声 p=0.5，γ=0.8。两者的共同点是：手臂不学，只学手指，靠约束 IK 和“围栏”保命。
+</p>
+
+<h3>4.3 失败模式高度一致</h3>
+
+<ul>
+  <li>没有指法先验 → 探索崩溃，F1 为 0（RoboPianist 消融）。</li>
+  <li>闭环复合误差 → HandelBot 发现闭环仿真策略反而比开环差，只能上真机残差。</li>
+  <li>过冲与卡键 → LASR 用键间“围栏”把 sim2real gap 从 11.2% 压到 6.8%。</li>
+  <li>手比键盘大 → HandelBot 每手只用 3 指，左右手隔八度。</li>
+  <li>推理低于实时 → PianoMime 在 4090 上约 15 Hz，慢于 20 Hz 控制。</li>
+  <li>指标不看力度与音色 → 即使 F1 很高，听感仍然“不像人”。</li>
+</ul>
+</section>
+
+<section id="repos">
+<h2><span class="num">05 / 可复现代码地图</span>哪些仓库今天真的能跑</h2>
+
+<p>
+  下面这张表是 M2 报告的核心，只保留与训练或演奏控制器有关的仓库。
+  ★ 与最后推送日期读于 2026-12-11。许可列写“无”表示没有许可文件，
+  按默认版权处理，商用前必须联系作者。
+</p>
+
+<div class="table-wrap">
+<table class="wide">
+  <caption>表 4 · 公开仓库与真实状态（★ / 最后推送 / 许可 / 策略 / 仿真 / 硬件）</caption>
+  <thead>
+    <tr><th>状态</th><th>仓库</th><th>★</th><th>最后推送</th><th>许可</th><th>策略</th><th>仿真</th><th>硬件</th><th>备注</th></tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><span class="tag tag-code">代码</span><span class="tag tag-arch">已归档</span></td>
+      <td><code>google-research/robopianist</code></td>
+      <td class="num">737</td><td class="num">2024-11-02</td><td>Apache-2.0</td>
+      <td>RL</td><td>MuJoCo</td><td>2× Shadow Hand，88 键</td>
+      <td>唯一基准；45 维动作；PIG 不可再分发；2024-11 归档</td>
+    </tr>
+    <tr>
+      <td><span class="tag tag-code">代码</span></td>
+      <td><code>kevinzakka/robopianist-rl</code></td>
+      <td class="num">62</td><td class="num">2023-09-21</td><td>Apache-2.0</td>
+      <td>DroQ/JAX</td><td>MuJoCo</td><td>Shadow</td><td>训练代码拆分版，已陈旧</td>
+    </tr>
+    <tr>
+      <td><span class="tag tag-code">代码</span></td>
+      <td><code>sNiper-Qian/pianomime</code></td>
+      <td class="num">80</td><td class="num">2025-04-04</td><td>无</td>
+      <td>BC + 残差 RL</td><td>MuJoCo fork</td><td>2× Shadow</td>
+      <td>47 维；约 15 Hz 推理；数据与 ckpt 在 Google Drive</td>
+    </tr>
+    <tr>
+      <td><span class="tag tag-code">代码</span></td>
+      <td><code>amberxie88/handelbot</code></td>
+      <td class="num">35</td><td class="num">2026-03-13</td><td>无</td>
+      <td>真机残差 RL</td><td>ManiSkill</td><td>2× Tesollo DG-5F + Panda/FR3</td>
+      <td>唯一真机双臂；5 曲 / 30 分钟；ManiSkill 环境 + DG-5F 驱动</td>
+    </tr>
+    <tr>
+      <td><span class="tag tag-code">代码</span></td>
+      <td><code>SAIL-Research-Lab/omnipiano</code></td>
+      <td class="num">18</td><td class="num">2026-12-02</td><td>Apache-2.0</td>
+      <td>36 基线</td><td>MuJoCo fork</td><td>1–5× Shadow，111 维</td>
+      <td>912 任务；受限分区优于自由；仍在更新</td>
+    </tr>
+    <tr>
+      <td><span class="tag tag-code">代码</span></td>
+      <td><code>lasr-lab/learning-to-play-piano</code></td>
+      <td class="num">29</td><td class="num">2026-04-01</td><td>MIT</td>
+      <td>Sim2Real2Sim</td><td>MuJoCo</td><td>1× Allegro v4 + xArm7 + 49e</td>
+      <td>单手真机；F1 0.881；许可最好的真机代码</td>
+    </tr>
+    <tr>
+      <td><span class="tag tag-code">代码</span></td>
+      <td><code>changchuanyong/rbpianist_cl</code></td>
+      <td class="num">0</td><td class="num">2026-11-12</td><td>无</td>
+      <td>固定 40 音计划</td><td>MuJoCo 被动键</td><td>2× RM75 + 2× L20</td>
+      <td>中文双臂 ROS 2 栈；未做真机验证；真机路径拒绝和弦</td>
+    </tr>
+    <tr>
+      <td><span class="tag tag-code">代码</span></td>
+      <td><code>simonkruelle/Wuji-Quartet</code></td>
+      <td class="num">3</td><td class="num">2026-12-06</td><td>无</td>
+      <td>SBTO 采样优化</td><td>MuJoCo</td><td>2× Wuji Hand 2.2，真立式琴</td>
+      <td>40 关节；仿真 62/62 音；8–17 分钟搜索；腕固定</td>
+    </tr>
+    <tr>
+      <td><span class="tag tag-code">代码</span></td>
+      <td><code>ctxnn/rei-piano</code></td>
+      <td class="num">0</td><td class="num">2026-11-18</td><td>MIT</td>
+      <td>SAC/JAX</td><td>MuJoCo</td><td>Unitree G1 + 2× Shadow</td>
+      <td>F1 0.905；策略在 HF；仿真</td>
+    </tr>
+    <tr>
+      <td><span class="tag tag-code">代码</span></td>
+      <td><code>well-balanced/cantabile</code></td>
+      <td class="num">0</td><td class="num">2026-08-31</td><td>无</td>
+      <td>SAC 副本</td><td>MuJoCo fork</td><td>Shadow</td>
+      <td>README 仅 12 字节；代码散在 env/ 与 rl/</td>
+    </tr>
+    <tr>
+      <td><span class="tag tag-code">代码</span></td>
+      <td><code>APRProject/APRPianist</code></td>
+      <td class="num">8</td><td class="num">2026-03-07</td><td>无</td>
+      <td>APR + PPO</td><td>MuJoCo fork</td><td>Shadow + Quest 重定向</td>
+      <td>VR 数据专家特征</td>
+    </tr>
+    <tr>
+      <td><span class="tag tag-code">代码</span><span class="tag tag-paper">无政策</span></td>
+      <td><code>bot-hoven/bothoven-sim</code></td>
+      <td class="num">0</td><td class="num">2025-06-02</td><td>Apache-2.0</td>
+      <td>RL</td><td>MuJoCo fork</td><td>自制 11 关节手</td>
+      <td>学生项目</td>
+    </tr>
+    <tr>
+      <td><span class="tag tag-code">代码</span><span class="tag tag-paper">仅推理</span></td>
+      <td><code>datawhalechina/every-embodied</code></td>
+      <td class="num">4.7k</td><td class="num">2026-12-11</td><td>NOASSERTION</td>
+      <td>G0.5 VLA + IK</td><td>MuJoCo fork</td><td>Galaxea R1 Pro + 2× Shadow</td>
+      <td>搬移—恢复 demo</td>
+    </tr>
+    <tr>
+      <td><span class="tag tag-stub">代码桩</span></td>
+      <td><code>taco-group/PANDORA</code></td>
+      <td class="num">9</td><td class="num">2025-03-27</td><td>MIT</td>
+      <td>扩散</td><td>RoboPianist</td><td>Shadow</td>
+      <td>只有 README/LICENSE/页面；ckpt 是 130 B 的 LFS 指针；无源码</td>
+    </tr>
+    <tr>
+      <td><span class="tag tag-stub">单补丁</span></td>
+      <td><code>zhaoyi11/robopianist-rp1m</code> 分支 <code>rp1m</code></td>
+      <td class="num">1</td><td class="num">2025-10-01</td><td>Apache-2.0</td>
+      <td>仅 OT 奖励</td><td>RoboPianist</td><td>Shadow</td>
+      <td>单 commit ad4ca3d6；无 DroQ 循环、无 ckpt</td>
+    </tr>
+    <tr>
+      <td><span class="tag tag-code">代码</span><span class="tag tag-arch">部分</span></td>
+      <td><code>ac-93/tactile_gym</code></td>
+      <td class="num">188</td><td class="num">2023-01-25</td><td>GPL-3.0</td>
+      <td>SAC / PyBullet</td><td>PyBullet</td><td>1× Allegro + 触觉</td>
+      <td>钢琴环境已不在主分支</td>
+    </tr>
+    <tr>
+      <td><span class="tag tag-code">代码</span><span class="tag tag-arch">部分</span></td>
+      <td><code>meetsitaram/g1-piano-play</code></td>
+      <td class="num">0</td><td class="num">2025-12-30</td><td>无</td>
+      <td>PPO</td><td>Isaac Lab</td><td>G1 坐姿，仅手臂</td>
+      <td>10 维；第一阶段只碰键，无整曲</td>
+    </tr>
+  </tbody>
+</table>
+</div>
+
+<h3>5.1 复现梯队</h3>
+
+<p><strong>今天就能跑（仿真，无需新硬件）：</strong></p>
+<ul>
+  <li>RoboPianist + robopianist-rl：Apache-2.0，MuJoCo；需自行注册下载 PIG，装 soundfont。</li>
+  <li>OmniPiano：完整基准、36 个基线、教程，Apache-2.0，2026-12 仍在更新。</li>
+  <li>PianoMime：数据准备 notebook、单任务 RL、蒸馏、zarr 数据都在仓库。</li>
+  <li>RP1M：数据 CC-BY-4.0 可下；代码只有 OT 奖励补丁，训练循环要自备。</li>
+</ul>
+
+<p><strong>需要真机才能复现：</strong></p>
+<ul>
+  <li>LASR：Allegro v4 + xArm7 + M-Audio 49e，MIT，含贝叶斯仿真标定。</li>
+  <li>HandelBot：2× DG-5F + Franka/FR3；无许可文件，商用前要确认。</li>
+  <li>Wuji-Quartet：2× Wuji Hand 2.2 + 固定支架 + 真立式琴；无许可，结构可参考。</li>
+</ul>
+
+<p><strong>复现不了：</strong></p>
+<ul>
+  <li>OmniPianist（数据已放，训练代码未放）、PANDORA（仓库无源码）、Xu 2021、WABOT-2、
+    人机合奏、Machines 2025 机构、TeoTronico（商业）。</li>
+</ul>
+</section>
+
+<section id="data">
+<h2><span class="num">06 / 数据与许可</span>能用来训练的东西，几乎都不能商用</h2>
+
+<p>
+  钢琴数据分三层：演奏音频/MIDI 语料、手部动作与指法数据、机器人轨迹。
+  三层里只有第三层的仿真数据（RP1M）和少数转录 MIDI（ATEPP、GiantMIDI）
+  许可干净；第一层最好用的 MAESTRO 和 PIG 都是非商用。
+</p>
+
+<div class="table-wrap">
+<table>
+  <caption>表 5 · 数据集、规模与许可（许可引源页面原文；“可商用”是直读）</caption>
+  <thead><tr><th>数据</th><th>内容 / 规模</th><th>许可</th><th>可商用</th><th>状态</th></tr></thead>
+  <tbody>
+    <tr><td>MAESTRO v3</td><td>198.7 h，1,276 场 Disklavier 演奏，音频+MIDI</td><td>CC BY-NC-SA 4.0</td><td>否</td><td><span class="tag tag-code">已发布</span></td></tr>
+    <tr><td>ASAP</td><td>236 谱 / 1,067 演奏（92 h），对齐标注</td><td>README 写 CC BY-NC-SA 4.0；Zenodo 标 cc-by-4.0，矛盾</td><td>否（存疑）</td><td><span class="tag tag-code">已发布</span></td></tr>
+    <tr><td>ATEPP</td><td>11,742 录音 / 1,007 h，转录 MIDI</td><td>README 写 CC BY 4.0；GitHub 元数据写 CC0-1.0</td><td>是（转录版权存疑）</td><td><span class="tag tag-code">已发布</span></td></tr>
+    <tr><td>GiantMIDI-Piano</td><td>10,855 首 MIDI，转录自 YouTube</td><td>CC BY 4.0</td><td>是</td><td><span class="tag tag-code">已发布</span><span class="tag tag-arch">不再维护</span></td></tr>
+    <tr><td>PiJAMA</td><td>2,777 场爵士 / 223 h，自动转录 MIDI</td><td>CC BY-NC</td><td>否</td><td><span class="tag tag-code">已发布</span></td></tr>
+    <tr><td>Aria-MIDI</td><td>118.6 万 MIDI / 约 10 万 h</td><td>CC BY-NC-SA 4.0</td><td>否</td><td><span class="tag tag-code">已发布</span></td></tr>
+    <tr><td>PianoCoRe</td><td>MAESTRO/ASAP/ATEPP 的 MIDI 合并与对齐</td><td>CC BY-NC-SA 4.0</td><td>否</td><td><span class="tag tag-code">已发布</span></td></tr>
+    <tr><td>Gangqinpu</td><td>18,786 谱—演配对，含 CC64 踏板事件</td><td>数据 CC BY-NC-SA 4.0；代码 MIT</td><td>否</td><td><span class="tag tag-paper">HF 门禁</span></td></tr>
+    <tr><td>PianoVAM</td><td>106 段视频+音频+MIDI+手部关键点</td><td>CC BY-NC 4.0</td><td>否</td><td><span class="tag tag-code">已发布</span></td></tr>
+    <tr><td>PIG（钢琴指法数据集）</td><td>150 曲，309 条专家指法；RoboPianist 的训练语料</td><td>仅非营利学术使用</td><td>否</td><td><span class="tag tag-paper">需注册</span></td></tr>
+    <tr><td>PianoMotion10M</td><td>116 h 俯拍视频，1,000 万 MANO 手姿态</td><td>CC BY-NC-SA 4.0</td><td>否</td><td><span class="tag tag-code">已发布</span></td></tr>
+    <tr><td>FürElise</td><td>10 h，153 曲，15 位钢琴家，3D 手部动作</td><td>CC BY-NC 4.0</td><td>否</td><td><span class="tag tag-code">已发布</span></td></tr>
+    <tr><td>RP1M</td><td>约 100 万条<b>仿真</b>双手轨迹，约 2k 曲</td><td>CC-BY-4.0</td><td>是</td><td><span class="tag tag-code">已发布</span></td></tr>
+    <tr><td>RP1M++</td><td>更宽状态空间的后续数据，被 OmniPianist 使用</td><td>论文文本 CC BY-SA 4.0；数据承诺发布</td><td>可能</td><td><span class="tag tag-paper">仅论文</span></td></tr>
+    <tr><td>PDMX</td><td>25 万+ MusicXML <b>曲谱</b>，非演奏</td><td>CC0 / PD</td><td>是</td><td><span class="tag tag-code">已发布</span></td></tr>
+    <tr><td>Lakh MIDI</td><td>176,581 条多乐器 MIDI</td><td>CC-BY 4.0（内容权属混杂）</td><td>表面可以</td><td><span class="tag tag-code">已发布</span></td></tr>
+  </tbody>
+</table>
+</div>
+
+<h3>6.1 三个结论</h3>
+
+<ol>
+  <li>
+    <strong>零真机钢琴遥操作数据集。</strong>
+    RP1M 是 Shadow 手的仿真轨迹；FürElise 和 PianoMotion10M 是人的手，从视频或动捕重建，
+    要先重定向才能给机器人用；HandelBot 的 30 分钟真机数据没有发布。
+  </li>
+  <li>
+    <strong>唯一高质量的人工指法标注是 PIG，且只允许学术非营利。</strong>
+    所有想商用的流水线只有两条路：买 PIG 授权，或者像 RP1M/OmniPianist 那样用 OT 重新生成指法。
+  </li>
+  <li>
+    <strong>本地 PICO-dataset 注册表里没有任何钢琴数据。</strong>
+    它只跟踪 BVH/人形动作（LAFAN1、BONES-SEED、HOLD），DVC 指针指向腾讯 COS；
+    片段 schema 是全身 qpos（fps、root 位姿、关节角），没有手指关节、MIDI 或踏板通道。
+    DVC + manifest + schema 这套机制可以复用，数据本身要新建。
+  </li>
+</ol>
+
+<div class="box box-warn">
+  <span class="box-title">许可的硬边界</span>
+  <p>
+    RoboPianist 的代码是 Apache-2.0，但它的训练语料 PIG “由于许可限制不能随仓库再分发”。
+    这意味着即使代码全开源，公开结果也不能直接商用；用 PIG 训练出来的策略，
+    商用前要单独处理数据权利。
+  </p>
+</div>
+</section>
+
+<section id="metrics">
+<h2><span class="num">07 / 指标</span>为什么分数好看，听感一般</h2>
+
+<p>
+  领域的主指标是逐帧按键状态的 precision/recall/F1。它的定义简单、好实现、
+  在仿真里可自动算，所以所有论文都用它。问题是它衡量的东西比“会弹钢琴”窄得多。
+</p>
+
+<div class="table-wrap">
+<table>
+  <caption>表 6 · 常用指标与它们的弱点</caption>
+  <thead><tr><th>指标</th><th>用在哪</th><th>测什么</th><th>弱点</th></tr></thead>
+  <tbody>
+    <tr>
+      <td>逐时间步按键 F1</td>
+      <td>RoboPianist、LASR、HandelBot、PianoMime</td>
+      <td>88 键状态与目标钢琴卷的逐帧一致率</td>
+      <td>
+        按持续时间加权：全音符贡献几百个正确步，十六分音符只贡献几步，奖励“早按、按住”；
+        忽略力度；踏板只是二值；没有起音抖动、指法自然度或音频。
+      </td>
+    </tr>
+    <tr>
+      <td>阈值 F1 ≥ 0.75 = “弹得还可以”</td>
+      <td>OmniPianist</td>
+      <td>人读的及格线</td>
+      <td>任意；没有感知验证或评分者间信度</td>
+    </tr>
+    <tr>
+      <td>音符 F1（mir_eval，±50 ms）</td>
+      <td>转录文献</td>
+      <td>音符检出正确率</td>
+      <td>±50 ms 比人的时间标准差松 3–5 倍；力度容差 0.1 奖励“差不多”；密集段落奖励乱按</td>
+    </tr>
+    <tr>
+      <td>FGD / WGD / FID / 平滑度</td>
+      <td>PianoMotion10M 等生成工作</td>
+      <td>生成手部动作的视觉相似度</td>
+      <td>测“像不像”，不测“能不能弹”：没有接触力、键程或声音；运动学平滑的手可能根本按不下键</td>
+    </tr>
+    <tr>
+      <td>5 首自选曲的 F1</td>
+      <td>LASR、HandelBot</td>
+      <td>泛化代理</td>
+      <td>没有共享测试集，不同论文的数字不可比；LASR 作者自己指出，断和弦、速度不稳这类错误对 F1 影响很小</td>
+    </tr>
+  </tbody>
+</table>
+</div>
+
+<p>
+  一个具体的算术：20 Hz 策略下，一个 500 ms 的全音符有 10 个正确时间步，
+  一个 125 ms 的十六分音符只有 2–3 个。按错一个十六分音符，几乎不影响 F1；
+  提前半拍按下并按住一个全音符，反而可能得高分。这就是“F1 0.9、听感不行”的来源。
+</p>
+
+<p>
+  RoboPianist 自己在论文里写得很清楚：<q>音符的力度……在当前的奖励公式里被忽略，
+  因此力度记号也被忽略</q>（§6）。踏板在所有仿真里只是一个标量动作，
+  由钢琴模型直接写入，不经过任何手。真机上没有一篇描述踏板执行器。
+</p>
+
+<div class="box">
+  <span class="box-title">一个可信的评测至少要有</span>
+  <p>
+    带力度的起音对齐音符 F1、逐音符的时间误差分布、踏板轨迹误差、音频实录的感知检查，
+    以及共享的测试曲目与硬件描述。现在的论文一条都凑不齐。
+  </p>
+</div>
+</section>
+
+<section id="hardware">
+<h2><span class="num">08 / 硬件</span>价格、指尖与踏板</h2>
+
+<p>
+  钢琴对臂的要求被高估、对末端的要求被低估。按弦重量只有约 0.5 N（50–60 g 触重），
+  任何工业臂都按得动；难的是 10 Hz 以上的重复击键、毫米级横向精度，以及一个能装下
+  灵巧手的腕。已有真机论文的解法一致：手臂只走脚本轨迹，学习只发生在手指。
+</p>
+
+<h3>8.1 臂</h3>
+
+<div class="table-wrap">
+<table>
+  <caption>表 7 · 可选臂与量级（公开列表价，2026-12）</caption>
+  <thead><tr><th>型号</th><th>规格</th><th>价格</th><th>状态</th></tr></thead>
+  <tbody>
+    <tr><td>UFACTORY xArm 6</td><td>6 DoF，5 kg，700 mm</td><td>$8,399–9,900</td><td><span class="tag tag-comm">商业</span></td></tr>
+    <tr><td>UFACTORY xArm 7</td><td>7 DoF，3.5 kg</td><td>约 $10,449</td><td><span class="tag tag-comm">商业</span></td></tr>
+    <tr><td>Franka Research 3</td><td>7 DoF，3 kg，关节力矩传感，1 kHz FCI</td><td>€25k–$29.2k</td><td><span class="tag tag-comm">商业</span></td></tr>
+    <tr><td>Trossen Stationary AI（ALOHA 2 后继）</td><td>2 主 + 2 从 WidowX AI，4 相机</td><td>约 $27,999</td><td><span class="tag tag-comm">商业</span></td></tr>
+    <tr><td>AgileX Cobot Magic（Mobile-ALOHA 克隆）</td><td>4× PiPER 6-DoF（2 主/2 从），1.5 kg/臂</td><td>约 $30,110</td><td><span class="tag tag-comm">商业</span></td></tr>
+    <tr><td>Agile Robots Diana 7</td><td>7 DoF，7 kg，910–923 mm，±0.05 mm，全轴力矩传感，FCI</td><td>约 ¥258,000/臂（淘宝单源）</td><td><span class="tag tag-comm">商业</span></td></tr>
+  </tbody>
+</table>
+</div>
+
+<h3>8.2 手：每指力控才是分水岭</h3>
+
+<div class="table-wrap">
+<table>
+  <caption>表 8 · 灵巧手与许可（价格不含税运）</caption>
+  <thead><tr><th>手</th><th>DoF / 传感</th><th>价格</th><th>许可 / 状态</th></tr></thead>
+  <tbody>
+    <tr><td>Wonik Allegro V4 / V5 Sense</td><td>16 个电流控制关节，333 Hz；V5 加 16 路压力</td><td>$10,405–15,015</td><td><span class="tag tag-comm">商业</span></td></tr>
+    <tr><td>LEAP Hand</td><td>16 DoF，腱驱，电流控制，BOM &lt; $2,000</td><td>$2k–3.5k</td><td>API CC BY-NC 4.0；软件 MIT <span class="tag tag-comm">非商用</span></td></tr>
+    <tr><td>Inspire RH56DFTP</td><td>6 DoF / 12 关节，17 路触觉+力，0.5 N 分辨率</td><td>$8,900–10,530</td><td><span class="tag tag-comm">商业</span></td></tr>
+    <tr><td>PSYONIC Ability Hand</td><td>6 DoF，30 路 FSR，1 kHz，440–470 g</td><td>$9,950</td><td><span class="tag tag-comm">商业</span></td></tr>
+    <tr><td>Tesollo DG-5F</td><td>20 DoF，5 指，500 Hz；HandelBot 用</td><td>约 $21,000</td><td><span class="tag tag-comm">商业</span></td></tr>
+    <tr><td>Shadow Dexterous Hand</td><td>20 驱动 DoF / 24 关节，100+ 传感器，4.3 kg</td><td>约 $110k</td><td><span class="tag tag-comm">商业</span></td></tr>
+    <tr><td>SCHUNK SVH</td><td>9 驱动 / 20 关节，1.3 kg</td><td>询价</td><td><span class="tag tag-comm">商业</span></td></tr>
+    <tr><td>Fourier 12-DoF hand（PICO 平台）</td><td>12 DoF</td><td>随 GR3 捆绑</td><td><span class="tag tag-comm">商业</span></td></tr>
+    <tr><td>WUJI Hand 2</td><td>20 主动 DoF，4/指，全轴可反驱，1 kHz，830 g；指尖垫 15.8×16.3 mm，指尖力 ≥12 N</td><td>约 $14,600–19,500（经销）</td><td><span class="tag tag-comm">商业</span>；2.2 模型 MIT，2.3 模型未发布</td></tr>
+  </tbody>
+</table>
+</div>
+
+<h3>8.3 指尖比琴键宽，是已经发生的事故</h3>
+
+<p>
+  标准白键宽 23.5 mm（维基），Yamaha 自己的 FAQ 写 22 mm、八度 164 mm——
+  两种口径都小于多数机器人指尖。LASR 团队为此 3D 打印了薄指尖，原文说
+  默认指尖“让人只按一个键变得不可能”；HandelBot 的作者也写自己的手
+  “远大于普通人的手”，最后每只手只用 3 根手指。
+</p>
+
+<p>
+  软指腹还会横向压缩，按下去时接触面积变大，越用力越容易带响邻键。
+  任何用软体、宽指尖或外展构型的手，都要重新设计指尖，或者接受每手只能覆盖少数键。
+  Wuji 的指垫 15.8×16.3 mm 比白键窄，单键接触有余量；但它的指间距比人手宽，
+  食指—小指只有 102.7 mm，够不到八度，仍然要改。
+</p>
+
+<h3>8.4 键力传感</h3>
+
+<div class="table-wrap">
+<table>
+  <caption>表 9 · 测键力的几条路</caption>
+  <thead><tr><th>做法</th><th>细节</th><th>成本</th><th>状态</th></tr></thead>
+  <tbody>
+    <tr><td>演奏钢琴自带传感器（最好）</td><td>Disklavier 有逐键光纤位置/击键/离键速度、锤头与踏板位置传感</td><td>随琴</td><td><span class="tag tag-comm">商业</span></td></tr>
+    <tr><td>研究用仪器琴</td><td>Bösendorfer CEUS：逐键与逐踏板光学测量 + 电磁控制</td><td>随琴</td><td><span class="tag tag-comm">商业</span></td></tr>
+    <tr><td>FSR 贴键下</td><td>Interlink FSR 402：0.2–20 N，12.7 mm 感应区</td><td>$2.99</td><td><span class="tag tag-comm">商业</span></td></tr>
+    <tr><td>薄膜力传感</td><td>Tekscan FlexiForce A201：0–4.4 N 低量程</td><td>约 $27</td><td><span class="tag tag-comm">商业</span></td></tr>
+    <tr><td>键床下称重</td><td>5 kg 条形称重传感器 + HX711</td><td>约 $10</td><td>通用件</td></tr>
+  </tbody>
+</table>
+</div>
+
+<p class="small">
+  Disklavier 标准型号的 MIDI 只有 127 级力度；ENSPIRE PRO 宣称 1024 级击键/离键。
+  这是传感上限，不是机器人出力上限。
+</p>
+
+<h3>8.5 踏板：没人踩</h3>
+
+<div class="table-wrap">
+<table>
+  <caption>表 10 · 踏板驱动路线</caption>
+  <thead><tr><th>路线</th><th>细节</th><th>成本</th></tr></thead>
+  <tbody>
+    <tr><td>演奏钢琴自带电磁铁</td><td>Disklavier 踏板由电磁铁驱动并随回放动作；CEUS 每个踏板有独立电磁控制</td><td>随琴</td></tr>
+    <tr><td>后装自动演奏系统</td><td>PianoDisc Prodigy II，可装进多数真钢琴，高分辨率键/踏板 + 电磁回放</td><td>$9,995</td></tr>
+    <tr><td>自制</td><td>24 V 电磁铁或推杆装在踏板连杆上；低压慢、24 V 才跟得上</td><td>$50–200</td></tr>
+  </tbody>
+</table>
+</div>
+
+<p>
+  仿真里踏板是 45 维动作的最后一维，一个共享标量，由 <code>apply_sustain</code>
+  直接写给钢琴，不绑任何手。真机上 Zeulner、HandelBot、GAP、MDPI 都用电钢或 MIDI 键盘，
+  但没有一篇描述踏板执行器。双踏板分配、踏板与手的耦合、踏板时机奖励，都是空白。
+</p>
+
+<h3>8.6 整机成本量级</h3>
+
+<p>
+  xArm 6 ×2 + Allegro V4 ×2 + FSR 阵列 + MIDI 键盘约 $40k；
+  FR3 ×2 + DG-5F ×2 + Disklavier ENSPIRE ST 约 $150k。
+  最便宜、且被真机论文验证过的组合是 Allegro + xArm7 + Keystation 49e，约 $25k（LASR 的配置）。
+  Disklavier 一台就能买到真值 MIDI 和踏板电磁铁，但它的电磁铁会和机器人手指抢键。
+</p>
+</section>
+
+<section id="diana-wuji">
+<h2><span class="num">09 / 硬件组合</span>Diana 7 + Wuji Hand 2：能栓上，但只到 5 键演示</h2>
+
+<p>
+  这一节回答一个具体问题：思灵 Diana 7 机械臂和无极 WUJI Hand 2 灵巧手能不能装在一起、
+  用来训练弹钢琴。M6 的复核已在 2026-12-11 完成，本节用它的实测与图纸数字替换了原来的待核实占位。
+  结论先给：<strong>机械上螺栓能对上，电气上要自做线束，钢琴上是可信的“每手 5 键”演示，
+  不是一台 88 键钢琴。</strong>
+</p>
+
+<figure id="fig-diana7">
+  <img src="assets/diana7-two-arms.jpg" alt="两台银黑色的 Diana 7 七轴机械臂并排站在深色背景前，腕部末端法兰朝向镜头，没有安装末端执行器。" width="1501" height="1154" loading="lazy">
+  <figcaption>
+    <span class="fig-label">图 1</span>两台 Diana 7 七轴力控臂，腕部末端为空，可见法兰面。
+    <span class="prov">
+      <b>来源</b>：Agile Robots（思灵机器人）官方产品页
+      <a href="https://www.tacbot.cn/Diana7/">tacbot.cn/Diana7</a>，2026-12-11 抓取。
+      <b>性质与置信度</b>：产品渲染，非实拍。能证明腕部外形与法兰位置，
+      不能证明尺寸比例、实际刚度或钢琴可弹性。来源等级 <span class="tag tag-b">B</span>；
+      法兰规格另有官方手册 <span class="tag tag-a">A</span> 佐证（见下）。
+    </span>
+  </figcaption>
+</figure>
+
+<h3>9.1 接口：两侧都写 ISO 9409-1-50-4-M6，但转接板不是完整配合</h3>
+
+<p>
+  Diana 7 的官方产品页写末端工具连接器“符合 ISO 9409-1-50-4-M6 标准”，用户手册
+  §4.3.2–4.3.3 进一步给出法兰的 4 个 M6 螺纹孔和 φ6 销钉定位孔（第 13 页）。
+  Wuji Hand 2.3 的随箱清单里有“预装 ISO 9409-1-50-4-M6 法兰转接板”（pre-installed
+  “ISO 9409-1-50-4-M6 flange adapter”），腕部还随箱带转接座。两边确实用同一个标准。
+</p>
+
+<p>
+  但打开 Wuji 公开的转接板图纸，它不是完整的 ISO 9409-1 配合：4 个 6.2×14.2 mm 的长圆孔
+  配 M6 沉孔，孔位落在 49 mm 圆上（长圆槽的径向调节跨过 50 mm PCD），板厚 8 mm、外径 φ65；
+  掌侧是 4 个 φ3.2 通孔，18×18 mm 阵列。图纸里没有 φ31.5 的定位凸台/沉槽，也没有 φ6 销孔，
+  <strong>只靠 4 颗 M6 螺钉定心</strong>。Wuji-Quartet 的作者把长槽读成 41–57 mm 的 PCD 范围，
+  自己用 54 mm 圆上的 M6。Diana 的 ±0.05 mm 重复精度在这里不是瓶颈，长圆孔的装配间隙才是。
+</p>
+
+<p>
+  负载本身很轻：手 830 g 是 7 kg 负载的 11.9%。按模型质量 687.8 g、质心离安装原点 92 mm 算，
+  零位静矩约 0.62 N·m；按 830 g 算约 0.75 N·m；加上 31 mm 转接堆栈，法兰处约 1.0 N·m，
+  而 Diana 第 7 轴峰值是 54 N·m。转接堆栈还会把 180 mm 的手拉长到 211 mm。
+</p>
+
+<div class="table-wrap">
+<table>
+  <caption>表 11 · 公开资产的有无（M6 检索范围：GitHub、厂商文档、arXiv、经销页）</caption>
+  <thead><tr><th>项</th><th>状态</th></tr></thead>
+  <tbody>
+    <tr><td>Wuji 2.2 / 2.1 的 URDF、MJCF、USD、ROS 2、RViz、网格、STEP</td>
+      <td><span class="tag tag-code">代码已发布</span> MIT，20 个旋转关节</td></tr>
+    <tr><td>Wuji 2.3 的模型 / STEP / 图纸</td>
+      <td><span class="tag tag-paper">未发布</span>；掌面接口与 2.2 相同，暂用 2.2 运动学</td></tr>
+    <tr><td>Agile Robots 官方 Diana 7 URDF / MJCF / ROS 2 包</td>
+      <td><span class="tag tag-paper">不存在</span></td></tr>
+    <tr><td>第三方 Diana 7 URDF</td>
+      <td><span class="tag tag-code">代码已发布</span> 两份，均无许可、无工具法兰帧</td></tr>
+    <tr><td>Diana + Wuji 复合模型 / 配置</td>
+      <td><span class="tag tag-paper">不存在</span></td></tr>
+    <tr><td>Wuji 装在其他臂上的先例</td>
+      <td>有，但不是 Diana：Tianji、xArm7、OpenArm、Agile ONE SN 人形</td></tr>
+    <tr><td>Wuji 进 MuJoCo Menagerie</td>
+      <td><span class="tag tag-paper">没有</span></td></tr>
+    <tr><td>钢琴专用 Wuji 指尖 / 指垫几何</td>
+      <td><span class="tag tag-paper">不存在</span>；只有通用 15.8×16.3 mm 指垫</td></tr>
+    <tr><td>键盘任务的掌面 / 法兰朝向标定</td>
+      <td><span class="tag tag-paper">不存在</span>；公开数字来自 Wuji-Quartet 的脚架</td></tr>
+    <tr><td>Wuji 腕部载荷、弯矩、冲击限值</td>
+      <td><span class="tag tag-pending">未公布</span>；官方要求联系 support</td></tr>
+    <tr><td>2.2 / 2.3 的触觉</td>
+      <td><span class="tag tag-paper">没有</span>；两者都是文档写明的非触觉样机</td></tr>
+  </tbody>
+</table>
+</div>
+
+<h3>9.2 电气与安全：手是独立系统，臂不给电</h3>
+
+<p>
+  手要独立的 12 V / 20 A XT30 供电和 RJ45 100BASE-TX，法兰上没有电源或以太网直通。
+  随附的 152 mm 转接线是静态件，官方原话“永远不要动态弯折它”，必须把它固定在腕侧并做应变消除。
+  Diana FCI 本身也要 1 kHz 的以太网主机链路，手和臂应各走一张网卡/一个子网。
+</p>
+
+<div class="box box-warn">
+  <span class="box-title">安全缺口</span>
+  <p>
+    手没有硬件急停：主机崩溃或网线被拔，关节会继续执行最后一条指令。集成时必须加
+    “主机失联切电”的看门狗、由臂急停回路驱动的接触器，并另备独立的硬件断电。
+    这条比很多参数都重要。
+  </p>
+</div>
+
+<h3>9.3 钢琴适配：够力、够快、够窄，但够不到八度</h3>
+
+<div class="table-wrap">
+<table>
+  <caption>表 12 · 钢琴视角的定量对照（M6 实测与公开常数）</caption>
+  <thead><tr><th>指标</th><th>Wuji 数字</th><th>要求 / 基线</th><th>读法</th></tr></thead>
+  <tbody>
+    <tr><td>主动 DoF</td><td>20（全驱动，4/指）</td><td>Shadow 20 驱动 / 24 关节，4 个被动</td>
+      <td>驱动数相同；Wuji 少一个侧摆，腕由臂补 7 轴</td></tr>
+    <tr><td>指尖垫</td><td>15.8 × 16.3 mm</td><td>白键 23.5 mm，黑键 13.7 mm</td>
+      <td>人手尺度；白键上还剩 3.9 mm 侧隙；黑键两侧各悬 1 mm，但黑键高 12.5 mm &gt; 10 mm 行程，
+        悬出不会碰邻白键</td></tr>
+    <tr><td>食指—小指指尖跨度</td><td>102.7 mm（自然位）</td><td>5 个白键 94 mm；八度 164–165 mm</td>
+      <td>够 5 个键，<b>够不到八度</b></td></tr>
+    <tr><td>相邻指尖间隙</td><td>38.6 / 36.4 / 33.4 mm</td><td>键距 23.5 mm</td>
+      <td>比人手宽；五键和弦要先内收</td></tr>
+    <tr><td>指尖力</td><td>官方峰值 ≥12 N；按最弱关节 0.3 N·m / 59 mm 折算 ≥5.1 N</td><td>触重 0.5 N</td>
+      <td>10–24 倍余量</td></tr>
+    <tr><td>最大指速</td><td>PIP 38 rad/s；整手开合 4 Hz</td><td>成功用的击键约 90 ms</td>
+      <td>时间不受力限制</td></tr>
+    <tr><td>控制</td><td>手 1 kHz；FCI 1 kHz</td><td>20 Hz 策略 / 500 Hz PD</td>
+      <td>≥20 倍余量</td></tr>
+    <tr><td>质量</td><td>830 g</td><td>Diana 7 kg</td><td>12%，可以</td></tr>
+    <tr><td>腕部静矩</td><td>法兰处约 1.0 N·m</td><td>Diana J7 峰值 54 N·m</td><td>可以，但 Wuji 腕限值未公布</td></tr>
+    <tr><td>仿真搜索成本</td><td>Wuji-Quartet：每曲 15–19 分钟 / 10 核，每 0.5 s 跑 48×6×5 次</td>
+      <td>RoboPianist RL：约 5 小时/次，32 核 + 4×K80</td><td>搜索可负担，RL 是小时到天</td></tr>
+    <tr><td>真实拇指限位</td><td>实测外展 0.44 rad</td><td>模型 0.698 rad</td><td>比模型少 25°，已经导致漏音</td></tr>
+  </tbody>
+</table>
+</div>
+
+<figure id="fig-wuji-front">
+  <img src="assets/wuji-hand2-front.jpg" alt="WUJI Hand 2 的黑色五指手正面产品渲染，五指张开，可见每根手指的四个关节与浅色关节轴。" width="1080" height="1440" loading="lazy">
+  <figcaption>
+    <span class="fig-label">图 2</span>WUJI Hand 2 正面：五指各 4 个串联关节，掌心朝下。
+    <span class="prov">
+      <b>来源</b>：HumansX（Wuji Hand 2 日本授权经销商）产品页
+      <a href="https://humansx.co.jp/en/products/wuji-hand2/">humansx.co.jp</a>，2026-12-11 抓取。
+      <b>性质与置信度</b>：产品渲染，戴手套外观。能证明指节布局与对指构型；
+      指尖垫的 15.8×16.3 mm 与 102.7 mm 跨度来自 M6 对 2.2 模型的实测，不来自这张图。
+      来源等级 <span class="tag tag-b">B</span>。
+    </span>
+  </figcaption>
+</figure>
+
+<figure id="fig-wuji-side">
+  <img src="assets/wuji-hand2-side.jpg" alt="WUJI Hand 2 的侧面产品渲染，手指向上伸展，显示指节、线缆与腕部连接段。" width="1600" height="900" loading="lazy">
+  <figcaption>
+    <span class="fig-label">图 3</span>WUJI Hand 2 侧面：指节堆叠与腕部连接段。
+    <span class="prov">
+      <b>来源</b>：HumansX 产品页，同上。2026-12-11 抓取。
+      <b>性质与置信度</b>：产品渲染。能证明腕部与掌背的厚度、线缆出口位置；
+      不能量化法兰孔位或线缆刚度。来源等级 <span class="tag tag-b">B</span>。
+    </span>
+  </figcaption>
+</figure>
+
+<h3>9.4 先例：Wuji-Quartet 是脚架，不是臂</h3>
+
+<p>
+  <code>simonkruelle/Wuji-Quartet</code> 是最接近的真机先例：两只 Wuji Hand 2.2 装在真立式琴上，
+  MIDI 进、指法计划出，MuJoCo 采样轨迹优化，40 关节。仿真里 Ode to Joy 62/62 音全对；
+  真机是 97 个计划音里 93 个可听，手指延迟 23 ms，每手 5 个键。
+</p>
+
+<p>
+  它的腕部固定件是一块 72×68×75 mm 的 PLA L 支架：用 4×M6×16 螺钉和螺母把 Wuji 转接板
+  栓到 1/4"-20 相机脚架上，手轴线高出底板 44 mm；作者自己标注“尚未试装”，并说支架刚度
+  是已知误差源、建议加绑带。需要腕动的场景里，它用三根刚性滑轨（kp 20,000、±300 N、
+  x±150 / y±900 / z±100 mm）代替臂，是“理想臂”，没有真实臂模型。
+</p>
+
+<p>
+  其他 Wuji 装臂的先例都不是 Diana：KITE（Tianji Marvin，键盘按压任务，仅论文）、
+  RynnWorld-4D（双 Tianji M6，仅论文）、DexMimic（xArm7，开环回放）、RobotReplica（双 Marvin）、
+  Agile ONE SN 人形（宣布 2027 年上市，两只触觉 Wuji 手）、OpenArm + Wuji（整机出售，
+  但 OpenArm 1 只有 1 kg 负载，830 g 的手只剩约 170 g）。
+</p>
+
+<p>
+  Diana 的模型侧更空：没有官方 description，只有两份无许可的第三方 URDF（有 DH/惯量/网格，
+  没有工具法兰帧）；<code>ssik</code> 的臂接入调查把 Diana 7 标为“只有非官方/无许可的第三方镜像”。
+  官方可用的最近替代是 Franka FR3（同一 FCI、同一 ISO 法兰，但 3 kg / 855 mm / ±0.1 mm）。
+</p>
+
+<h3>9.5 真正要自己写的东西</h3>
+
+<ol>
+  <li><b>Diana 模型</b>：拿第三方 URDF（先解决许可），按 ISO 图纸加 <code>tool0</code> 帧
+    （50 mm PCD、4×M6、φ31.5 定心、φ6 销孔），用 PICO-robot 的 <code>urdf_to_mjcf.py</code> 转换，固定底座，加 7 个臂执行器。</li>
+  <li><b>复合模型</b>：把手模型的 <code>r_mount</code> 直接嵌到 <code>tool0</code> 下（MuJoCo 对无关节 body 自动焊接），
+    给所有手名字加前缀，加 20 个手执行器，按 27 关节设 <code>nconmax/njmax</code>，排除腕/掌自碰撞，
+    并按 PICO-robot 的 primitive 碰撞规范重写手的碰撞体（Wuji 自带的是网格凸包）。</li>
+  <li><b>腕部线束与电源/急停盒</b>：152 mm 静态转接做应变消除，12 V / 20 A 电源，
+    接触器串进臂急停回路，第二张网卡。</li>
+  <li><b>键与踏板模型</b>：88 键、约 10 mm 行程、约 0.5 N 触重、黑键高 12.5 mm、延音/半踏板；
+    没有公开系统驱动真踏板。</li>
+  <li><b>指垫接触与力通道</b>：指垫摩擦/柔顺（模型没有软体），在 5 个 pad body 上加 site + <code>&lt;force&gt;</code>
+    传感器，或用电流估计力；手本身没有触觉。</li>
+  <li><b>掌面/法兰标定</b>：法兰到键面 60 mm、键前 120 mm、水平 ±1.5°、横向 ±2 mm，
+    逐键 press-x 偏置；按真实 0.44 rad 拇指限位重测可达性。</li>
+  <li><b>指法/重定向与双手分配</b>：MIDI → 指法 → 逐指关节目标；超 5 键时规划腕路径。</li>
+  <li><b>安全</b>：主机失联切电的看门狗。</li>
+</ol>
+
+<div class="box box-verdict">
+  <span class="box-title">判断</span>
+  <p>
+    <strong>这是一台可信的研究演示机，不是钢琴方案。</strong>
+    手有力、够快、指垫是人手尺度，5 键内可以做到仿真零错音、真机 93/97 可听；
+    但固定腕只能覆盖 5 个键，任何整曲都要臂去搬腕，而真实拇指限位比模型少 25°，
+    再加上没有触觉、响度不受控，离“弹一首曲子”还有明确距离。
+  </p>
+  <p>
+    Diana 7 让“搬腕”这件事变得可做（7 DoF、1 kHz、910–923 mm），代价是 26 kg 的工业臂、
+    一条脐带线和一个双网卡主机。要做到整曲，至少还需要指尖力标定、带腕运动的策略，
+    以及一条滑轨或第二台臂。PICO 若立项，先做脚架复刻和指尖/力标定，再上臂。
+  </p>
+</div>
+
+<div class="box">
+  <span class="box-title">仍然开放的问题</span>
+  <ul>
+    <li>Diana 法兰是否有 φ31.5 凸台、Wuji 转接板的中央长圆窗是否能避开它（图纸看像没有，需 Wuji 支持确认）。</li>
+    <li>腕部允许载荷、弯矩、冲击、螺钉长度与拧紧力矩。</li>
+    <li>2.3 的转接板是否与 2.2 机械相同（掌面相同，但 2.3 图纸未发布）；实际发货是 2.2 还是 2.3。</li>
+    <li>20 手轴 + 7 臂轴能否在同一主机上保持 1 kHz FCI，抖动预算多少。</li>
+    <li>是否有 2.2/2.3 之外的触觉 Wuji 变体（目前只有 Agile ONE SN 的宣布）。</li>
+    <li>整曲用双臂还是滑轨；真键力与响度标定。</li>
+  </ul>
+</div>
+</section>
+
+<section id="pico">
+<h2><span class="num">10 / 对 PICO 的意义</span>能复用什么，必须先建什么</h2>
+
+<p>
+  PICO 的现有栈是“训练/导出/数据合同”，不是钢琴。本地 grep <code>piano|midi</code>
+  在源码与资产里零命中；现役 GR3Mini（25 DoF，单臂 5 DoF、腕只有 yaw）和
+  Charming（32 DoF，单臂 7 DoF、3-DoF 腕）末端都只有平行夹爪。
+</p>
+
+<p><strong>可直接复用：</strong></p>
+<ul>
+  <li>mjlab 大规模并行仿真、PPO/AMP/ASE、动作跟踪、接触传感器与接触奖励。</li>
+  <li>1 ms 高精度模式与动作延迟域随机化；钢琴需要 ≤1 ms，且 <code>nconmax=35</code> 要上调。</li>
+  <li>ONNX + manifest + deploy.yaml 导出；零维“hold”动作可让臂保持脚本位姿、只导出指动作，
+    与 HandelBot 的分工同构。</li>
+  <li>DVC + manifest + schema 的数据契约；PICO-umr 重定向、PICO-tool-track 的镜像增广。</li>
+  <li>模型注册与 MJCF 变体机制：手应做成 <code>_hand</code> 变体，不改 master。</li>
+</ul>
+
+<p><strong>必须新建：</strong></p>
+<ul>
+  <li>手模型与指尖碰撞（2–3 mm 球/胶囊，需突破现行 12 mm 退化下限）。</li>
+  <li>88 键钢琴 MJCF（10 mm 白键/8 mm 黑键行程、2 Nm/rad 弹簧、0.05 阻尼）与 sustain 踏板。</li>
+  <li>MIDI 解析、钢琴卷、OT/匈牙利指法分配（scipy 足够）、键状态 F1 与踏板 F1。</li>
+  <li>off-policy 智能体（DroQ 或 SAC）；PPO 只能当第一版基线。</li>
+  <li>手部 CAN/串口驱动、指尖标定、40+ DoF 的端到端时钟。</li>
+</ul>
+
+<div class="table-wrap">
+<table>
+  <caption>表 13 · 最小风险顺序（来自 M5 的建议，按依赖排序）</caption>
+  <thead><tr><th>步</th><th>做什么</th><th>回答什么问题</th></tr></thead>
+  <tbody>
+    <tr><td>1</td><td>在 Charming 上加钢琴实体与腕/夹爪按键任务，OT 奖励 + F1</td><td>现有臂到底能弹到什么程度；mjlab 的 88 键接触性能</td></tr>
+    <tr><td>2</td><td>同一任务换 Shadow Hand（Apache-2.0 MJCF），先浮空手、后接臂</td><td>手部策略与指法是否成立；腕负载是否可接受</td></tr>
+    <tr><td>3</td><td>移植 DroQ 与 OmniPiano 的 OT/F1 实现</td><td>算法基线是否够强</td></tr>
+    <tr><td>4</td><td>用 RP1M / PianoMotion10M 做离线预训练或指法先验</td><td>数据能否减少在线采样</td></tr>
+    <tr><td>5</td><td>真机：LASR 的 Sim2Real2Sim 标定 + HandelBot 的“脚本臂 + 残差手”</td><td>sim2real 差距能否压住</td></tr>
+  </tbody>
+</table>
+</div>
+</section>
+
+<section id="verdict">
+<h2><span class="num">11 / 结论</span>这个领域现在到哪一步</h2>
+
+<p>
+  机器人弹钢琴在仿真里已经是一个能出论文、能刷指标的任务；在真机上，它仍然是一个
+  “每手三根指、五首曲、手臂不学”的演示。真正缺的不是更大的网络，而是四样工程件：
+  窄而硬的指尖、逐指力控、踏板执行器、能横比的评测。
+</p>
+
+<ol>
+  <li>
+    <strong>要复现，先做仿真。</strong>
+    RoboPianist/OmniPiano 的环境、RP1M 的数据、OT 指法都能拿到；
+    PIG 的注册与许可是第一道门槛。
+  </li>
+  <li>
+    <strong>要真机，照 HandelBot 的分工。</strong>
+    臂脚本化、只学手指残差、开环 + 横向校正，别一上来学 45 维；
+    硬件最便宜且被验证过的组合是 Allegro + xArm7（约 $25k）。
+  </li>
+  <li>
+    <strong>要双臂协同，用 OmniPiano 的受限分区 + per-hand 智能体。</strong>
+    它已经证明受限分区比自由分配收敛快、回报高；共享踏板仍是开放问题。
+  </li>
+  <li>
+    <strong>Diana 7 + Wuji 是一个值得做的集成项目，不是一条捷径。</strong>
+    先复刻 Wuji-Quartet 的固定支架、改指尖、补指尖力标定，再上臂；
+    先测线缆与腕限值，再谈策略。
+  </li>
+</ol>
+
+<p>
+  最后一句实话：本页所有 F1 数字都不能直接比较，因为琴不同、手不同、曲目不同、
+  试次不同。看到 0.9 以上的 F1，先问三件事——什么琴、什么手、几首曲。
+</p>
+</section>
+
+<section id="unverified">
+<h2><span class="num">12 / 未核实</span></h2>
+
+<ul>
+  <li>AIST/Chirp：AIST 公开的 musical robot 是 HRP-4C/VOCALOID 歌唱系统，没有检索到 AIST 钢琴论文或叫 Chirp 的机器人。</li>
+  <li>Stanford/KUKA Robot Pianist：没有找到对应论文；最接近的是 HandelBot 与 AGH 的三菱臂 demo。</li>
+  <li>iCub 弹琴：没有 iCub 专属钢琴论文；53-DoF 平台与剑桥 Scimeca/Iida 的弹性指工作是两件事。</li>
+  <li>OmniPianist 代码：论文写“录用后发布”，2026-12-11 仍无仓库。</li>
+  <li>Zeulner 等的仓库：摘要写开源，URL 未找到。</li>
+  <li>ASAP 许可：README 与 Zenodo 记录矛盾，按非商用处理。</li>
+  <li>ATEPP 的 CC BY 4.0 是否覆盖转录前的录音权利，未测。</li>
+  <li>PIG 的商用授权路径：没有公开价格或条款。</li>
+  <li>Disklavier 1024 级是营销口径，标准型号仍是 127 级 MIDI；传感器噪声底未测。</li>
+  <li>所有价格是单源报价，未向厂商确认。</li>
+  <li>Diana 7 法兰是否有 φ31.5 凸台、Wuji 转接板中央窗能否避开；腕部限值；2.3 转接板几何；实际发货版本。</li>
+  <li>Diana 官方 URDF/MJCF 不存在；两份第三方 URDF 均无许可，进入 PICO-robot 前要先解决。</li>
+  <li>本地 GR3Mini 腕能否长期承载约 1 kg 的手；mjlab 在 4096 环境 ×（44 手 + 88 被动手）下的吞吐。</li>
+</ul>
+</section>
+
+<section id="refs">
+<h2><span class="num">13 / 来源</span>按主题分组的全部 URL</h2>
+
+<p class="small">
+  下列链接在 2026-12-11 读取。论文条目按摘要/venue 核对，未逐篇读全文；
+  代码条目按仓库页、tree 与许可 API 核对，未克隆。
+</p>
+
+<div class="refs">
+<div class="refgroup">
+<h3>综述与奠基</h3>
+<ol>
+  <li>WABOT-2，ICRA 1987 — <a href="https://www.semanticscholar.org/paper/eb9ba4d37c53e2c4c5ae11a0fbdb0342b558701d">semanticscholar.org/paper/eb9ba4d3…</a></li>
+  <li>WABOT-2 历史 — <a href="https://www.humanoid.waseda.ac.jp/history.html">humanoid.waseda.ac.jp/history.html</a></li>
+  <li>RoboPianist，CoRL 2023 — <a href="https://arxiv.org/abs/2304.04150">arXiv:2304.04150</a>；<a href="https://proceedings.mlr.press/v229/zakka23a.html">PMLR 229</a></li>
+  <li>RP1M，CoRL 2024 — <a href="https://arxiv.org/abs/2408.11048">arXiv:2408.11048</a>；数据 <a href="https://edmond.mpg.de/dataset.xhtml?persistentId=doi:10.17617/3.XCE8NX">DOI 10.17617/3.XCE8NX</a></li>
+  <li>PianoMime，CoRL 2024 — <a href="https://arxiv.org/abs/2407.18178">arXiv:2407.18178</a></li>
+  <li>LASR，Learning to Play Piano in the Real World — <a href="https://arxiv.org/abs/2503.15481">arXiv:2503.15481</a></li>
+  <li>HandelBot — <a href="https://arxiv.org/abs/2603.12243">arXiv:2603.12243</a>；<a href="https://amberxie88.github.io/handelbot/">项目页</a></li>
+  <li>OmniPianist — <a href="https://arxiv.org/abs/2511.02504">arXiv:2511.02504</a></li>
+  <li>OmniPiano — <a href="https://arxiv.org/abs/2611.00243">arXiv:2611.00243</a></li>
+  <li>CANTABILE — <a href="https://arxiv.org/abs/2609.18213">arXiv:2609.18213</a></li>
+  <li>PANDORA — <a href="https://arxiv.org/abs/2503.14545">arXiv:2503.14545</a></li>
+  <li>Bio-CDP — <a href="https://doi.org/10.34133/cbsystems.0104">doi:10.34133/cbsystems.0104</a></li>
+  <li>GAP — <a href="https://arxiv.org/abs/2611.12111">arXiv:2611.12111</a></li>
+  <li>Expressive Robotic Pianist — <a href="https://arxiv.org/abs/2609.10844">arXiv:2609.10844</a></li>
+  <li>Humanoid Pianist，ARSO 2024 — <a href="https://doi.org/10.1109/ARSO60199.2024.10557797">doi:10.1109/ARSO60199.2024.10557797</a></li>
+  <li>MDPI Biomimetics 两阶段 RL — <a href="https://www.mdpi.com/2313-7673/11/9/610">mdpi.com/2313-7673/11/9/610</a></li>
+  <li>Xu 等，触觉钢琴 — <a href="https://arxiv.org/abs/2106.02040">arXiv:2106.02040</a></li>
+  <li>Musician Hand — <a href="https://doi.org/10.1098/rsif.2025.0909">doi:10.1098/rsif.2025.0909</a></li>
+  <li>Human–Robot Cooperative Piano，T-RO 2024 — <a href="https://arxiv.org/abs/2409.11952">arXiv:2409.11952</a></li>
+  <li>TeoTronico — <a href="https://www.teotronico.it/who/">teotronico.it/who</a></li>
+  <li>PianoTalk / IoT 踏板 — <a href="https://ieeexplore.ieee.org/document/10570355/">ieeexplore.ieee.org/document/10570355</a></li>
+  <li>HIT 分层轨迹规划，IROS 2025 — <a href="https://ieeexplore.ieee.org/document/11246240/">ieeexplore.ieee.org/document/11246240</a></li>
+</ol>
+</div>
+
+<div class="refgroup">
+<h3>代码与仓库</h3>
+<ol>
+  <li>RoboPianist — <a href="https://github.com/google-research/robopianist">github.com/google-research/robopianist</a>（Apache-2.0，已归档）</li>
+  <li>robopianist-rl — <a href="https://github.com/kevinzakka/robopianist-rl">github.com/kevinzakka/robopianist-rl</a></li>
+  <li>RP1M 补丁分支 — <a href="https://github.com/zhaoyi11/robopianist-rp1m/tree/rp1m">github.com/zhaoyi11/robopianist-rp1m/tree/rp1m</a></li>
+  <li>PianoMime — <a href="https://github.com/sNiper-Qian/pianomime">github.com/sNiper-Qian/pianomime</a></li>
+  <li>HandelBot — <a href="https://github.com/amberxie88/handelbot">github.com/amberxie88/handelbot</a>（无许可）</li>
+  <li>OmniPiano — <a href="https://github.com/SAIL-Research-Lab/omnipiano">github.com/SAIL-Research-Lab/omnipiano</a>（Apache-2.0）</li>
+  <li>LASR — <a href="https://github.com/lasr-lab/learning-to-play-piano">github.com/lasr-lab/learning-to-play-piano</a>（MIT）</li>
+  <li>rbpianist_cl — <a href="https://github.com/changchuanyong/rbpianist_cl">github.com/changchuanyong/rbpianist_cl</a>（无许可）</li>
+  <li>Wuji-Quartet — <a href="https://github.com/simonkruelle/Wuji-Quartet">github.com/simonkruelle/Wuji-Quartet</a>（无许可）</li>
+  <li>rei-piano — <a href="https://github.com/ctxnn/rei-piano">github.com/ctxnn/rei-piano</a>（MIT）</li>
+  <li>PANDORA 仓库 — <a href="https://github.com/taco-group/PANDORA">github.com/taco-group/PANDORA</a>（桩）</li>
+  <li>Bio-CDP — <a href="https://github.com/sachiel321/Bio-CDP">github.com/sachiel321/Bio-CDP</a></li>
+  <li>Wuji 模型资产 — <a href="https://github.com/wuji-technology/wuji-description">github.com/wuji-technology/wuji-description</a>（MIT）</li>
+</ol>
+</div>
+
+<div class="refgroup">
+<h3>数据与许可</h3>
+<ol>
+  <li>MAESTRO — <a href="https://magenta.tensorflow.org/datasets/maestro">magenta.tensorflow.org/datasets/maestro</a></li>
+  <li>ASAP — <a href="https://github.com/fosfrancesco/asap-dataset">github.com/fosfrancesco/asap-dataset</a></li>
+  <li>ATEPP — <a href="https://github.com/tangjjbetsy/ATEPP">github.com/tangjjbetsy/ATEPP</a></li>
+  <li>GiantMIDI-Piano — <a href="https://github.com/bytedance/GiantMIDI-Piano">github.com/bytedance/GiantMIDI-Piano</a></li>
+  <li>PIG — <a href="https://beam.kisarazu.ac.jp/saito/research/PianoFingeringDataset/">beam.kisarazu.ac.jp/…/PianoFingeringDataset</a></li>
+  <li>PianoMotion10M — <a href="https://github.com/agnJason/PianoMotion10M">github.com/agnJason/PianoMotion10M</a></li>
+  <li>FürElise — <a href="https://huggingface.co/datasets/rcwang/for_elise">huggingface.co/datasets/rcwang/for_elise</a></li>
+  <li>RP1M 项目页 — <a href="https://rp1m.github.io/">rp1m.github.io</a></li>
+  <li>PDMX — <a href="https://github.com/pnlong/PDMX">github.com/pnlong/PDMX</a></li>
+  <li>RoboPianist 数据说明（PIG 不可再分发） — <a href="https://github.com/google-research/robopianist/blob/main/docs/dataset.md">docs/dataset.md</a></li>
+</ol>
+</div>
+
+<div class="refgroup">
+<h3>硬件与厂商</h3>
+<ol>
+  <li>Diana 7 官方页 — <a href="https://www.tacbot.cn/Diana7/">tacbot.cn/Diana7</a></li>
+  <li>Diana 7 英文产品页（ISO 法兰原句） — <a href="https://www.agile-robots.cn/en/product/3">agile-robots.cn/en/product/3</a></li>
+  <li>Diana 7 用户手册 V4.6 — <a href="https://www.tacbot.cn/Diana7%E6%9C%BA%E5%99%A8%E4%BA%BA%E7%94%A8%E6%88%B7%E6%89%8B%E5%86%8C%20V4.6.pdf">PDF</a>（§4.3.2 法兰，p.13）</li>
+  <li>WUJI 接口文档 — <a href="https://docs.wuji.tech/docs/en/wuji-hand/latest/hardware-integration">docs.wuji.tech/…/hardware-integration</a></li>
+  <li>WUJI 规格页（v2.3，随箱清单） — <a href="https://docs.wuji.tech/docs/zh/wuji-hand2/v2.3/specs">docs.wuji.tech/…/v2.3/specs</a></li>
+  <li>WUJI 转接板图纸 — <a href="https://github.com/wuji-technology/wuji-description/blob/main/hand2/hand2_2/attachment/wuji-hand2-description-adapter-flange_hand2_2.pdf">adapter-flange PDF</a></li>
+  <li>WUJI v2.2 规格页 — <a href="https://docs.wuji.tech/docs/zh/wuji-hand2/v2.2/specs">docs.wuji.tech/…/v2.2/specs</a></li>
+  <li>Wuji Hand 2 官方产品页（指尖力） — <a href="https://www.wuji.tech/en/hand2">wuji.tech/en/hand2</a></li>
+  <li>Wuji-Quartet 硬件 README（脚架） — <a href="https://github.com/simonkruelle/Wuji-Quartet/blob/main/hardware/README.md">hardware/README.md</a></li>
+  <li>第三方 Diana URDF：<a href="https://github.com/Yeeman-Z/Diana7-ROS2">Yeeman-Z/Diana7-ROS2</a>；<a href="https://github.com/chocolatecherry-hub/diana7-drake">chocolatecherry-hub/diana7-drake</a></li>
+  <li>Diana 无官方模型记录 — <a href="https://github.com/personalrobotics/ssik/issues/292">ssik issue #292</a></li>
+  <li>Diana 价格线索 — <a href="https://www.taobao.com/list/item/UnVkaW91c3JhMU51d2dLZTlqcUdwdz09.htm">淘宝单源 listing</a></li>
+  <li>Wuji 价格线索 — <a href="https://www.roboticscenter.ai/store/product/wuji-hand-2">roboticscenter.ai</a></li>
+  <li>HumansX 产品页（图 2/3） — <a href="https://humansx.co.jp/en/products/wuji-hand2/">humansx.co.jp/en/products/wuji-hand2</a></li>
+  <li>xArm 6 — <a href="https://www.ufactory.us/product/ufactory-xarm-6">ufactory.us/product/ufactory-xarm-6</a></li>
+  <li>Franka Research 3 — <a href="https://franka.de/franka-research-3">franka.de/franka-research-3</a></li>
+  <li>Allegro — <a href="https://www.allegrohand.com/sub/product/p.php?idx=1">allegrohand.com</a></li>
+  <li>LEAP Hand — <a href="https://github.com/leap-hand/LEAP_Hand_API">github.com/leap-hand/LEAP_Hand_API</a></li>
+  <li>Shadow Hand — <a href="https://shadowrobot.com/dexterous-hand-series/">shadowrobot.com/dexterous-hand-series</a></li>
+  <li>Tesollo — <a href="https://www.tesollo.com/">tesollo.com</a></li>
+  <li>Inspire — <a href="https://inspire-robots.store">inspire-robots.store</a></li>
+  <li>PSYONIC — <a href="https://www.psyonic.io">psyonic.io</a></li>
+  <li>Disklavier — <a href="https://www.apexpianoshowroom.com/products/yamaha-dcfx-disklavier-enspire-grand-player-piano">apexpianoshowroom.com</a></li>
+  <li>PianoDisc Prodigy II — <a href="https://wertheimpianointernational.com/product/pianodisc-prodigy-2-retrofit/">wertheimpianointernational.com</a></li>
+  <li>CEUS — <a href="https://company7.com/bosendorfer/ceus.html">company7.com/bosendorfer/ceus.html</a></li>
+  <li>FSR 402 — <a href="https://buyinterlinkelectronics.com/products/fsr-model-402">buyinterlinkelectronics.com</a></li>
+  <li>FlexiForce A201 — <a href="https://www.tekscan.com/flexiforce-a201-sensor">tekscan.com/flexiforce-a201-sensor</a></li>
+  <li>触重参考 — <a href="https://www.spurlockspecialtytools.com/index_htm_files/Touchwt.pdf">spurlockspecialtytools.com/Touchwt.pdf</a></li>
+  <li>键宽 — <a href="https://en.wikipedia.org/wiki/Musical_keyboard">en.wikipedia.org/wiki/Musical_keyboard</a>；<a href="https://faq.yamaha.com/usa/s/article/U0008717">Yamaha FAQ</a></li>
+</ol>
+</div>
+
+<div class="refgroup">
+<h3>指标与仿真细节</h3>
+<ol>
+  <li>RoboPianist §6 速度被忽略 — <a href="https://arxiv.org/html/2304.04150">arxiv.org/html/2304.04150</a></li>
+  <li>指标批判 — <a href="https://arxiv.org/html/2406.08454v2">arxiv.org/html/2406.08454v2</a></li>
+  <li>mir_eval 转录指标 — <a href="https://mir-eval.readthedocs.io/latest/api/transcription.html">mir-eval.readthedocs.io</a></li>
+  <li>LASR 薄指尖与围栏 — <a href="https://arxiv.org/html/2503.15481v2">arxiv.org/html/2503.15481v2</a></li>
+  <li>HandelBot 手比人大 — <a href="https://arxiv.org/html/2603.12243v3">arxiv.org/html/2603.12243v3</a>（Fig. 2）</li>
+</ol>
+</div>
+</div>
+</section>
+
+<p class="toplink"><a href="#main">回到顶部 ↑</a></p>
+
+</main>
+</div>
+</div>
+
+<footer class="footer">
+  <div class="wrap">
+    <p>
+      <b>机器人弹钢琴：现状、可复现代码、数据许可与硬件现实</b>。
+      PICO4robot 调研汇总，2026-12-11。
+      文字与页面以 <a href="LICENSE">CC BY-NC-SA 4.0</a> 发布；
+      <code>assets/</code> 下的第三方图片按 <a href="NOTICE">NOTICE</a> 署名转载，不适用该许可。
+    </p>
+    <p class="small">
+      图 1 来源 Agile Robots（tacbot.cn）；图 2/3 来源 HumansX（Wuji Hand 2 日本授权经销商）。
+      三张都是产品渲染，不是实拍，图注已写明能证明与不能证明的内容。
+    </p>
+    <p class="small">
+      页面为纯静态 HTML/CSS，无构建步骤，无 JavaScript。
+      内容提交（源码版本）：<span class="commit">__COMMIT__</span>；部署提交见仓库历史。
+      勘误与补充请开 issue。
+    </p>
+  </div>
+</footer>
+
+</body>
+</html>

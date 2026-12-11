@@ -1,0 +1,33 @@
+NOTICE — 第三方素材与商标
+
+本仓库文字部分以 CC BY-NC-SA 4.0 发布（见 LICENSE）。
+下列图片为第三方产品图，版权归原权利人，不适用本仓库的 CC 许可；
+此处按调研/评论用途转载并逐一注明来源。若权利人要求，可替换或移除。
+
+1. assets/diana7-two-arms.jpg
+   内容：Agile Robots（思灵机器人）Diana 7 七轴力控机械臂，双机产品渲染。
+   来源：Agile Robots 官方中文产品页，https://www.tacbot.cn/Diana7/
+   抓取日期：2026-12-11
+   权利人：Agile Robots SE（思灵机器人）
+
+2. assets/wuji-hand2-front.jpg
+   内容：WUJI Hand 2 五指灵巧手正面产品渲染。
+   来源：HumansX 株式会社（Wuji Hand 2 日本授权经销商）产品页，
+   https://humansx.co.jp/en/products/wuji-hand2/
+   抓取日期：2026-12-11
+   权利人：WUJI TECH（舞肌科技）；图片由经销商 HumansX 发布
+
+3. assets/wuji-hand2-side.jpg
+   内容：WUJI Hand 2 侧面产品渲染，可见四指关节串联结构。
+   来源：同上，https://humansx.co.jp/en/products/wuji-hand2/
+   抓取日期：2026-12-11
+   权利人：WUJI TECH（舞肌科技）；图片由经销商 HumansX 发布
+
+产品名与商标
+- Diana 7 为 Agile Robots SE 的产品名。
+- WUJI Hand 2、WUJI Glove 为 WUJI TECH（舞肌科技）的产品名。
+- Shadow Dexterous Hand、Allegro Hand、Tesollo DG-5F、LEAP Hand、Franka Research 3、
+  xArm、RoboPianist、RP1M、OmniPiano 等名称分属各自权利人。
+本报告与上述公司无隶属或背书关系。
+
+引用图片均来自公开产品页；图片为渲染图而非实拍，正文图注已说明其能证明与不能证明的内容。
